@@ -32,13 +32,15 @@ export function Payroll({ canPay }: { canPay: boolean }) {
   // Bottom line: wages through the chosen date plus unpaid receipts, per person and all together.
   const [ty, tm, td] = through.split("-").map(Number);
   const throughCutoff = new Date(ty, tm - 1, td, 23, 59, 59).getTime();
-  const payout = crew.map((c) => {
-    const min = c.canClock ? sessions.filter((s) => s.who === c.short && !s.paid && s.start <= throughCutoff).reduce((a, s) => a + s.minutes, 0) : 0;
+  // One calculation for everyone's balance: unpaid hours up to a cutoff, plus unpaid receipts, less payments on account.
+  const balance = (c: (typeof crew)[number], cutoff: number) => {
+    const min = c.canClock ? sessions.filter((s) => s.who === c.short && !s.paid && s.start <= cutoff).reduce((a, s) => a + s.minutes, 0) : 0;
     const wages = (min / 60) * c.rate;
     const cash = (receipts ?? []).filter((r) => r.who === c.short && !r.reimbursed && !c.canPay).reduce((a, r) => a + r.total, 0);
     const paidSoFar = (payments ?? []).filter((p) => p.who === c.short && !p.applied).reduce((a, p) => a + p.amount, 0);
     return { c, min, wages, cash, paidSoFar, total: wages + cash - paidSoFar };
-  }).filter((p) => p.total !== 0 || p.paidSoFar > 0 || p.c.canClock);
+  };
+  const payout = crew.map((c) => balance(c, throughCutoff)).filter((p) => p.total !== 0 || p.paidSoFar > 0 || p.c.canClock);
   const grand = payout.reduce((a, p) => ({ min: a.min + p.min, wages: a.wages + p.wages, cash: a.cash + p.cash, paidSoFar: a.paidSoFar + p.paidSoFar, total: a.total + p.total }), { min: 0, wages: 0, cash: 0, paidSoFar: 0, total: 0 });
   const payable = crew.filter((c) => !c.canPay);
   const openPayments = (payments ?? []).filter((p) => !p.applied);
@@ -69,26 +71,32 @@ export function Payroll({ canPay }: { canPay: boolean }) {
           {clockers.map((c) => {
             const mine = sessions.filter((s) => s.who === c.short);
             const unpaid = mine.filter((s) => !s.paid);
-            const unpaidMin = unpaid.reduce((a, s) => a + s.minutes, 0);
             const paidMin = mine.filter((s) => s.paid).reduce((a, s) => a + s.minutes, 0);
-            const owed = (receipts ?? []).filter((r) => r.who === c.short && !r.reimbursed).reduce((a, r) => a + r.total, 0);
-            const wages = (unpaidMin / 60) * c.rate;
-            const [y, m, d] = through.split("-").map(Number);
-            const cutoff = new Date(y, m - 1, d, 23, 59, 59).getTime();
-            const dueMin = unpaid.filter((s) => s.start <= cutoff).reduce((a, s) => a + s.minutes, 0);
-            const due = (dueMin / 60) * c.rate;
+            // Every unpaid hour, not just through the date, so the card matches its own entry list below.
+            const { min: unpaidMin, wages, cash, paidSoFar, total } = balance(c, Infinity);
+            const dueMin = unpaid.filter((s) => s.start <= throughCutoff).reduce((a, s) => a + s.minutes, 0);
+            const due = Math.round((dueMin / 60) * c.rate * 100) / 100;
+            // Marking hours paid closes out open payments against these wages, so only the difference changes hands.
+            const credit = Math.min(paidSoFar, due);
+            const hand = Math.round((due - credit) * 100) / 100;
+            const upTo = through.slice(5).replace("-", "/");
             return (
               <div className="pay" key={c.short} style={{ ["--pc" as string]: c.color }}>
                 <div className="who">{c.name}</div>
-                <div className="big"><span className="num">{money(wages)}</span> <small>owed for {fmtH(unpaidMin)} hrs{c.rate ? ` at ${money(c.rate)}/hr` : ""}</small></div>
+                <div className="big"><span className="num">{money(Math.abs(total))}</span> <small>{total < 0 ? "paid ahead" : "still owed"}</small></div>
+                <div className="m">{money(wages)} for {fmtH(unpaidMin)} hrs{c.rate ? ` at ${money(c.rate)}/hr` : ""}</div>
                 {!c.rate && <div className="m">No hourly rate set for {c.name} yet.</div>}
-                {owed > 0 && <div className="m"><b>{money(wages + owed)} total</b> with {money(owed)} in cash receipts below</div>}
+                {cash > 0 && <div className="m">+ {money(cash)} in cash receipts below</div>}
+                {paidSoFar > 0 && <div className="m">− {money(paidSoFar)} already paid on account</div>}
                 <div className="m">{fmtH(paidMin)} hrs already paid · {mine.length} entries</div>
                 {canPay && <button className="btn primary" disabled={dueMin === 0} onClick={async () => {
-                  if (!confirm(`Paid ${c.name} ${money(due)} for ${fmtH(dueMin)} hrs through ${through}?`)) return;
-                  const n = await markPaid({ who: c.short, through });
-                  setMsg(`Paid ${c.name} ${money(due)}. Marked ${n} entr${n === 1 ? "y" : "ies"} paid.`);
-                }}>Paid {money(due)} through {through.slice(5).replace("-", "/")}</button>}
+                  const why = credit > 0 ? `
+
+That's ${money(due)} in wages less ${money(credit)} already paid to ${c.name}, which gets closed out.` : "";
+                  if (!confirm(`Paid ${c.name} ${money(hand)} for ${fmtH(dueMin)} hrs through ${through}?${why}`)) return;
+                  const n = await markPaid({ who: c.short, through, cutoff: throughCutoff });
+                  setMsg(`Paid ${c.name} ${money(hand)}${credit > 0 ? ` (${money(due)} less ${money(credit)} already paid)` : ""}. Marked ${n} entr${n === 1 ? "y" : "ies"} paid.`);
+                }}>{hand === 0 && credit > 0 ? `Hours through ${upTo} already covered, mark paid` : `Paid ${money(hand)} through ${upTo}`}</button>}
                 <div className="log" style={{ marginTop: 10 }}>
                   {unpaid.length === 0 && <div className="empty">Nothing outstanding.</div>}
                   {unpaid.map((s) => (
@@ -166,7 +174,7 @@ export function Payroll({ canPay }: { canPay: boolean }) {
                 <td className="num"><b>{owe(total)}</b></td>
                 {canPay && <td>{(wages + cash + paidSoFar) > 0 && <button className="btn quiet" style={{ padding: "3px 8px" }} title="Paid in full: clears hours, receipts and payments" onClick={async () => {
                   if (!confirm(`Settle up with ${c.name}? That marks hours through ${through} paid, clears ${c.name}'s receipts, and closes out ${money(paidSoFar)} in payments. Only do this once ${c.name} is paid in full.`)) return;
-                  await settle({ who: c.short, through });
+                  await settle({ who: c.short, through, cutoff: throughCutoff });
                   setPayMsg(`Settled up with ${c.name}.`);
                 }}>Settled up</button>}</td>}
               </tr>

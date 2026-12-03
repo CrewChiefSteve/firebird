@@ -1,5 +1,6 @@
 // Same helpers as app/shop/util.ts on the website.
-export const fmtH = (m: number) => (m / 60).toFixed(m % 60 ? 1 : 0);
+// Up to two decimals (35.25, 19.3, 4) so hours × rate lands within cents of the wages shown.
+export const fmtH = (m: number) => String(Math.round((m / 60) * 100) / 100);
 export const fmtClock = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 export const fmtDate = (t: number) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 export const fmtTime = (t: number) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });

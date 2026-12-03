@@ -78,7 +78,7 @@ export default function Payroll() {
             {canPay && wages + cash + paidSoFar > 0 && (
               <Btn small title="Settled up" onPress={async () => {
                 if (!(await confirm(`Settle up with ${x.name}?`, `That marks hours through ${through} paid, clears ${x.name}'s receipts, and closes out ${money(paidSoFar)} in payments. Only do this once ${x.name} is paid in full.`, "Settled up"))) return;
-                await run(settle({ who: x.short, through }));
+                await run(settle({ who: x.short, through, cutoff }));
                 setMsg(`Settled up with ${x.name}.`);
               }} />
             )}
@@ -98,18 +98,22 @@ export default function Payroll() {
           const unpaidMin = unpaid.reduce((a, s) => a + s.minutes, 0);
           const paidMin = mine.filter((s) => s.paid).reduce((a, s) => a + s.minutes, 0);
           const dueMin = unpaid.filter((s) => s.start <= cutoff).reduce((a, s) => a + s.minutes, 0);
-          const due = (dueMin / 60) * x.rate;
+          const due = Math.round((dueMin / 60) * x.rate * 100) / 100;
+          // Marking hours paid closes out open payments against these wages, so only the difference changes hands.
+          const credit = Math.min(payments.filter((p) => p.who === x.short && !p.applied).reduce((a, p) => a + p.amount, 0), due);
+          const hand = Math.round((due - credit) * 100) / 100;
           const showing = open[x.short];
           return (
             <Card key={x.short} accent={x.color}>
               <Row><H3 style={{ flex: 1, fontSize: 18 }}>{x.name}</H3><P style={{ fontFamily: F.mono, fontSize: 18 }}>{money((unpaidMin / 60) * x.rate)}</P></Row>
-              <Muted>owed for {fmtH(unpaidMin)} hrs{x.rate ? ` at ${money(x.rate)}/hr` : ""} · {fmtH(paidMin)} hrs already paid</Muted>
+              <Muted>wages for {fmtH(unpaidMin)} hrs{x.rate ? ` at ${money(x.rate)}/hr` : ""} · {fmtH(paidMin)} hrs already paid</Muted>
               {!x.rate && <Muted>No hourly rate set for {x.name} yet.</Muted>}
               {canPay && (
-                <Btn small kind="primary" disabled={dueMin === 0} title={`Paid ${money(due)} through ${short(through)}`} onPress={async () => {
-                  if (!(await confirm(`Paid ${x.name} ${money(due)}?`, `${fmtH(dueMin)} hrs through ${through}`, "Paid"))) return;
-                  const n = await markPaid({ who: x.short, through });
-                  setMsg(`Paid ${x.name} ${money(due)}. Marked ${n} entr${n === 1 ? "y" : "ies"} paid.`);
+                <Btn small kind="primary" disabled={dueMin === 0} title={hand === 0 && credit > 0 ? `Hours through ${short(through)} already covered, mark paid` : `Paid ${money(hand)} through ${short(through)}`} onPress={async () => {
+                  const why = credit > 0 ? `. That's ${money(due)} in wages less ${money(credit)} already paid to ${x.name}, which gets closed out.` : "";
+                  if (!(await confirm(`Paid ${x.name} ${money(hand)}?`, `${fmtH(dueMin)} hrs through ${through}${why}`, "Paid"))) return;
+                  const n = await markPaid({ who: x.short, through, cutoff });
+                  setMsg(`Paid ${x.name} ${money(hand)}${credit > 0 ? ` (${money(due)} less ${money(credit)} already paid)` : ""}. Marked ${n} entr${n === 1 ? "y" : "ies"} paid.`);
                 }} />
               )}
               {unpaid.length > 0 && <Btn small kind="quiet" title={`${showing ? "Hide" : "Show"} ${unpaid.length} unpaid entr${unpaid.length === 1 ? "y" : "ies"}`} onPress={() => setOpen((o) => ({ ...o, [x.short]: !showing }))} />}
