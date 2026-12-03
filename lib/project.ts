@@ -4,7 +4,7 @@ export const PROJECT = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://firebird.crewchiefsteve.com",
   heroPhoto: "/photos/2026-09-14/shell-on-the-dolly.jpg",
   milestones: {
-    rolling: { label: "Rolling chassis", date: "2026-09-28" },
+    rolling: { label: "Rolling chassis", date: "2026-12-25" },
     birthday: { label: "Joe's 80th birthday drive", date: "2027-02-14" },
   },
   people: [
