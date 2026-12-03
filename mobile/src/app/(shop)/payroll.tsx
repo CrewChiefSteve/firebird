@@ -100,13 +100,18 @@ export default function Payroll() {
           const dueMin = unpaid.filter((s) => s.start <= cutoff).reduce((a, s) => a + s.minutes, 0);
           const due = Math.round((dueMin / 60) * x.rate * 100) / 100;
           // Marking hours paid closes out open payments against these wages, so only the difference changes hands.
-          const credit = Math.min(payments.filter((p) => p.who === x.short && !p.applied).reduce((a, p) => a + p.amount, 0), due);
+          const paidSoFar = payments.filter((p) => p.who === x.short && !p.applied).reduce((a, p) => a + p.amount, 0);
+          const credit = Math.min(paidSoFar, due);
           const hand = Math.round((due - credit) * 100) / 100;
+          // Hours only: receipts have their own section, and Total payout adds the two together.
+          const wages = (unpaidMin / 60) * x.rate;
+          const onAccount = Math.min(paidSoFar, wages);
+          const hoursOwed = Math.round((wages - onAccount) * 100) / 100;
           const showing = open[x.short];
           return (
             <Card key={x.short} accent={x.color}>
-              <Row><H3 style={{ flex: 1, fontSize: 18 }}>{x.name}</H3><P style={{ fontFamily: F.mono, fontSize: 18 }}>{money((unpaidMin / 60) * x.rate)}</P></Row>
-              <Muted>wages for {fmtH(unpaidMin)} hrs{x.rate ? ` at ${money(x.rate)}/hr` : ""} · {fmtH(paidMin)} hrs already paid</Muted>
+              <Row><H3 style={{ flex: 1, fontSize: 18 }}>{x.name}</H3><P style={{ fontFamily: F.mono, fontSize: 18 }}>{money(hoursOwed)}</P></Row>
+              <Muted>owed for hours · {money(wages)} for {fmtH(unpaidMin)} hrs{x.rate ? ` at ${money(x.rate)}/hr` : ""}{onAccount > 0 ? ` − ${money(onAccount)} already paid on account` : ""} · {fmtH(paidMin)} hrs already paid</Muted>
               {!x.rate && <Muted>No hourly rate set for {x.name} yet.</Muted>}
               {canPay && (
                 <Btn small kind="primary" disabled={dueMin === 0} title={hand === 0 && credit > 0 ? `Hours through ${short(through)} already covered, mark paid` : `Paid ${money(hand)} through ${short(through)}`} onPress={async () => {
