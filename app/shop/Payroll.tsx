@@ -61,7 +61,7 @@ export function Payroll({ canPay }: { canPay: boolean }) {
   return (
     <>
     <section className="panel">
-      <header><h2>Payroll</h2><span className="hint">{canPay ? "what each person is owed · pay through a date, then mark it" : "what each person is owed · Jennifer marks these paid"}</span></header>
+      <header><h2>Payroll</h2><span className="hint">{canPay ? "wages owed for hours · receipts are below · pay through a date, then mark it" : "wages owed for hours · receipts are below · Jennifer marks these paid"}</span></header>
       <div className="bd">
         {canPay && <div className="row">
           <label className="f">Paid through<input type="date" value={through} onChange={(e) => setThrough(e.target.value)} /></label>
@@ -73,7 +73,11 @@ export function Payroll({ canPay }: { canPay: boolean }) {
             const unpaid = mine.filter((s) => !s.paid);
             const paidMin = mine.filter((s) => s.paid).reduce((a, s) => a + s.minutes, 0);
             // Every unpaid hour, not just through the date, so the card matches its own entry list below.
-            const { min: unpaidMin, wages, cash, paidSoFar, total } = balance(c, Infinity);
+            // Hours only: receipts have their own card below, and Total Payout adds the two together.
+            const { min: unpaidMin, wages, paidSoFar } = balance(c, Infinity);
+            const onAccount = Math.min(paidSoFar, wages);
+            const hoursOwed = Math.round((wages - onAccount) * 100) / 100;
+            const extra = Math.round((paidSoFar - onAccount) * 100) / 100;
             const dueMin = unpaid.filter((s) => s.start <= throughCutoff).reduce((a, s) => a + s.minutes, 0);
             const due = Math.round((dueMin / 60) * c.rate * 100) / 100;
             // Marking hours paid closes out open payments against these wages, so only the difference changes hands.
@@ -83,16 +87,14 @@ export function Payroll({ canPay }: { canPay: boolean }) {
             return (
               <div className="pay" key={c.short} style={{ ["--pc" as string]: c.color }}>
                 <div className="who">{c.name}</div>
-                <div className="big"><span className="num">{money(Math.abs(total))}</span> <small>{total < 0 ? "paid ahead" : "still owed"}</small></div>
+                <div className="big"><span className="num">{money(hoursOwed)}</span> <small>owed for hours</small></div>
                 <div className="m">{money(wages)} for {fmtH(unpaidMin)} hrs{c.rate ? ` at ${money(c.rate)}/hr` : ""}</div>
                 {!c.rate && <div className="m">No hourly rate set for {c.name} yet.</div>}
-                {cash > 0 && <div className="m">+ {money(cash)} in cash receipts below</div>}
-                {paidSoFar > 0 && <div className="m">− {money(paidSoFar)} already paid on account</div>}
+                {onAccount > 0 && <div className="m">− {money(onAccount)} already paid on account</div>}
+                {extra > 0 && <div className="m">{money(extra)} more was paid than these hours. It comes off the receipts in Total Payout.</div>}
                 <div className="m">{fmtH(paidMin)} hrs already paid · {mine.length} entries</div>
                 {canPay && <button className="btn primary" disabled={dueMin === 0} onClick={async () => {
-                  const why = credit > 0 ? `
-
-That's ${money(due)} in wages less ${money(credit)} already paid to ${c.name}, which gets closed out.` : "";
+                  const why = credit > 0 ? `\n\nThat's ${money(due)} in wages less ${money(credit)} already paid to ${c.name}, which gets closed out.` : "";
                   if (!confirm(`Paid ${c.name} ${money(hand)} for ${fmtH(dueMin)} hrs through ${through}?${why}`)) return;
                   const n = await markPaid({ who: c.short, through, cutoff: throughCutoff });
                   setMsg(`Paid ${c.name} ${money(hand)}${credit > 0 ? ` (${money(due)} less ${money(credit)} already paid)` : ""}. Marked ${n} entr${n === 1 ? "y" : "ies"} paid.`);
