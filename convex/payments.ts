@@ -1,6 +1,7 @@
 import { internalMutation, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireCrew } from "./lib";
+import { throughCutoff } from "./clock";
 
 /** Every payment on account, newest first. Anyone on the crew can look. */
 export const list = query({
@@ -41,12 +42,11 @@ export const remove = mutation({
 
 /** Paid in full: mark hours through the date paid, receipts reimbursed, and open payments settled. */
 export const settle = mutation({
-  args: { who: v.string(), through: v.string() },
-  handler: async (ctx, { who, through }) => {
+  args: { who: v.string(), through: v.string(), cutoff: v.optional(v.number()) },
+  handler: async (ctx, { who, through, cutoff: sent }) => {
     const me = await requireCrew(ctx);
     if (!me.canPay) throw new Error("Only the payer can settle up");
-    const [y, m, d] = through.split("-").map(Number);
-    const cutoff = new Date(y, m - 1, d, 23, 59, 59).getTime();
+    const cutoff = throughCutoff(through, sent);
     const now = Date.now();
     const sessions = await ctx.db.query("sessions").withIndex("by_who", (q) => q.eq("who", who).lte("start", cutoff)).collect();
     for (const s of sessions) if (!s.paid) await ctx.db.patch(s._id, { paid: true, paidAt: now });
