@@ -1,0 +1,17 @@
+{
+  "Comment": "Firebird's sign-in moves from crewchiefsteve.com to firebird.crewchiefsteve.com: the five names Clerk needs at the new address (see MOVE.md)",
+  "Changes": [
+    { "Action": "UPSERT", "ResourceRecordSet": { "Name": "clerk.firebird.crewchiefsteve.com", "Type": "CNAME", "TTL": 300,
+      "ResourceRecords": [ { "Value": "frontend-api.clerk.services" } ] } },
+    { "Action": "UPSERT", "ResourceRecordSet": { "Name": "accounts.firebird.crewchiefsteve.com", "Type": "CNAME", "TTL": 300,
+      "ResourceRecords": [ { "Value": "accounts.clerk.services" } ] } },
+    { "Action": "UPSERT", "ResourceRecordSet": { "Name": "clkmail.firebird.crewchiefsteve.com", "Type": "CNAME", "TTL": 300,
+      "ResourceRecords": [ { "Value": "mail.l1qno19wpgug.clerk.services" } ] } },
+    { "Action": "UPSERT", "ResourceRecordSet": { "Name": "clk._domainkey.firebird.crewchiefsteve.com", "Type": "CNAME", "TTL": 300,
+      "ResourceRecords": [ { "Value": "dkim1.l1qno19wpgug.clerk.services" } ] } },
+    { "Action": "UPSERT", "ResourceRecordSet": { "Name": "clk2._domainkey.firebird.crewchiefsteve.com", "Type": "CNAME", "TTL": 300,
+      "ResourceRecords": [ { "Value": "dkim2.l1qno19wpgug.clerk.services" } ] } },
+    { "Action": "UPSERT", "ResourceRecordSet": { "Name": "_dmarc.firebird.crewchiefsteve.com", "Type": "TXT", "TTL": 300,
+      "ResourceRecords": [ { "Value": "\"v=DMARC1; p=none;\"" } ] } }
+  ]
+}

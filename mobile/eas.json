@@ -18,7 +18,7 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_CONVEX_URL": "https://capable-shepherd-203.convex.cloud",
-        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY3Jld2NoaWVmc3RldmUuY29tJA",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuZmlyZWJpcmQuY3Jld2NoaWVmc3RldmUuY29tJA",
         "EXPO_PUBLIC_REVIEW_EMAIL": "appreview@crewchiefsteve.ai"
       },
       "android": {
@@ -29,7 +29,7 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_CONVEX_URL": "https://capable-shepherd-203.convex.cloud",
-        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY3Jld2NoaWVmc3RldmUuY29tJA",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuZmlyZWJpcmQuY3Jld2NoaWVmc3RldmUuY29tJA",
         "EXPO_PUBLIC_REVIEW_EMAIL": "appreview@crewchiefsteve.ai"
       }
     }
