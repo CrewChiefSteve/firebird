@@ -1,6 +1,17 @@
 # Moving Firebird's sign-in to firebird.crewchiefsteve.com
 
-**Status: prepared December 8, 2026. Not done.** Nothing below has been run.
+**Status: the address changed on December 8, 2026 at 10:30 Eastern.** Steps 1 to 5
+are done, and step 6 is done when this is merged. The check (step 7) and the
+phone builds (step 8) follow.
+
+Seen so far, for the product's own move:
+
+- The key Clerk issued is the one worked out beforehand from the new address.
+- Clerk gave the three email records a new id at the new address and asked
+  for a sixth record, a DMARC one. `ops/clerk-move-dns.json` holds the six as
+  Clerk lists them; the three email records guessed beforehand were wrong.
+- The old sign-in address, `clerk.crewchiefsteve.com`, stopped answering
+  within seconds of the change, with its DNS record still in place.
 
 ## Why
 
@@ -33,7 +44,7 @@ Steps 1 to 3 change nothing anyone can see and can be done any time before.
 | # | Step | Who |
 |---|---|---|
 | 1 | Sign the AWS command line in: `aws login` | Steve |
-| 2 | Add the five new DNS names: `bash ops/clerk-move-dns.sh` from `C:\firebird`. New names only; nothing existing is touched | Claude or Steve |
+| 2 | Add the new DNS names (five beforehand, six once Clerk lists them): `bash ops/clerk-move-dns.sh` from `C:\firebird`. New names only; nothing existing is touched | Claude or Steve |
 | 3 | Google sign-in: add the new return address (below) | Steve |
 | 4 | **Change the address in Clerk** (below). Everyone is signed out here | Steve |
 | 5 | Wait until Clerk shows DNS and SSL as verified. Compare the five records it lists with `ops/clerk-move-dns.json`; if one differs, correct the file and run step 2 again | Claude reads it through the Clerk connector |

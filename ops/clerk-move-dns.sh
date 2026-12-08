@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds the five names Clerk needs at firebird.crewchiefsteve.com to the
+# Adds the six names Clerk needs at firebird.crewchiefsteve.com to the
 # crewchiefsteve.com zone in Route 53. New names only: nothing that exists
 # today is changed or removed. See MOVE.md, step 2.
 # Run from C:\firebird after: aws login
