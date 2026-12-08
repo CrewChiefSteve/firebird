@@ -62,7 +62,7 @@ Profiles in `eas.json` carry the public env values:
 | Profile | Convex | Clerk |
 |---|---|---|
 | development | dev (diligent-mongoose-297) | development instance |
-| preview | prod (capable-shepherd-203) | production (pk_live, clerk.crewchiefsteve.com) |
+| preview | prod (capable-shepherd-203) | production (pk_live, clerk.firebird.crewchiefsteve.com) |
 | production | prod | production |
 
 First time only:

@@ -4,6 +4,10 @@
 keys in Vercel, app on the production Clerk instance, Google sign-in
 working, Steve clocked in on the live shop board. Kept for reference.
 
+**The sign-in address has moved since.** Clerk's records and key below are the
+September ones, on the root `crewchiefsteve.com`. The move to
+`firebird.crewchiefsteve.com` is in [`MOVE.md`](MOVE.md).
+
 ## 1. DNS records in Route 53, zone crewchiefsteve.com **(Steve)**
 
 | Purpose | Name | Type | Value |

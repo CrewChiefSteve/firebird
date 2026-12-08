@@ -45,7 +45,7 @@ dashboard.clerk.com → **Firebird** → Production:
 
 - [ ] Configure → **Native applications**: **Enable Native API** is on.
 - [ ] **Allow users to delete their accounts** is on. It already is: `actions.delete_self` is `true` in
-      https://clerk.crewchiefsteve.com/v1/environment.
+      https://clerk.firebird.crewchiefsteve.com/v1/environment.
 - [ ] **Create the App Review account:** Users → Create user, email **`appreview@crewchiefsteve.ai`**, a password of
       15 characters or more (the instance minimum). Don't add it to the crew table. The app recognizes this address
       (`EXPO_PUBLIC_REVIEW_EMAIL` in `eas.json`) and shows the crew screens with **sample data, writes off**, so
