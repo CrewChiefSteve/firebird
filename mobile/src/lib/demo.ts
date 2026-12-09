@@ -65,6 +65,7 @@ const fixtures = {
     { _id: id("receipts", "r2"), _creationTime: 0, who: "jen", date: iso(day(4)), vendor: "Rock Auto", total: 212.4, phase: "frontclip", note: "ball joints, tie rod ends", reimbursed: true, reimbursedAt: day(4), createdAt: day(4), url: null },
     { _id: id("receipts", "r3"), _creationTime: 0, who: "nick", date: iso(day(8)), vendor: "Harbor Freight", total: 38.5, phase: "por15", note: "wire wheels", reimbursed: true, reimbursedAt: day(2), createdAt: day(8), url: null },
   ] satisfies FunctionReturnType<typeof api.receipts.list>,
+  "parts:carts": [] satisfies FunctionReturnType<typeof api.parts.carts>,
   "payments:list": [
     { _id: id("payments", "pm1"), _creationTime: 0, who: "steve", amount: 200, date: iso(day(2)), note: "Venmo", by: "jen", applied: false, createdAt: day(2) },
     { _id: id("payments", "pm2"), _creationTime: 0, who: "steve", amount: 1000, date: iso(day(6)), note: "Shop rent, printers", by: "steve", applied: false, createdAt: day(6), kind: "credit" as const, rule: id("creditRules", "cr1"), period: iso(day(6)).slice(0, 7) },

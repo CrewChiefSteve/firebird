@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Linking, Switch, View } from "react-native";
+import { router, type Href } from "expo-router";
 import { api } from "@convex/_generated/api";
 import type { Doc, Id } from "@convex/_generated/dataModel";
 import { useM, useQ } from "@/lib/data";
@@ -14,7 +15,7 @@ const PRE_ORDER: Status[] = ["hot", "need", "hold"];
 const ORDER: Record<Status, number> = { hot: 0, need: 1, ordered: 2, received: 3, installed: 4, hold: 5 };
 const TONE: Record<Status, Tone> = { hot: "critSolid", need: "crit", ordered: "warn", received: "info", installed: "good", hold: "muted" };
 const statusOpts = [["hot", "Hot"], ["need", "Need"], ["ordered", "Ordered"], ["received", "Received"], ["installed", "Installed"], ["hold", "On hold"]] as const;
-const empty = { name: "", phase: SHOP_PHASES[0], qty: "1", vendor: "", cost: "", pn: "", eta: "", status: "need" as Status, note: "" };
+const empty = { name: "", phase: SHOP_PHASES[0], qty: "1", vendor: "", cost: "", pn: "", eta: "", status: "need" as Status, note: "", url: "" };
 const FILTERS = [["open", "Still to get"], ["hot", "Hot"], ["all", "All"], ["done", "Received & on"], ["hold", "On hold"]] as const;
 
 function Pledges() {
@@ -80,13 +81,13 @@ export default function Parts() {
 
   function edit(p: Doc<"parts">) {
     setEditing(p._id);
-    setForm({ name: p.name, phase: p.phase, qty: String(p.qty), vendor: p.vendor, cost: p.cost ? String(p.cost) : "", pn: p.pn, eta: p.eta, status: p.status, note: p.note });
+    setForm({ name: p.name, phase: p.phase, qty: String(p.qty), vendor: p.vendor, cost: p.cost ? String(p.cost) : "", pn: p.pn, eta: p.eta, status: p.status, note: p.note, url: p.url ?? "" });
     setFormOpen(true);
   }
   async function submit() {
     if (!form.name.trim()) return;
     try {
-      await save({ id: editing ?? undefined, name: form.name, phase: form.phase, qty: parseInt(form.qty) || 1, vendor: form.vendor, cost: parseFloat(form.cost) || 0, pn: form.pn, eta: form.eta, status: form.status, note: form.note });
+      await save({ id: editing ?? undefined, name: form.name, phase: form.phase, qty: parseInt(form.qty) || 1, vendor: form.vendor, cost: parseFloat(form.cost) || 0, pn: form.pn, eta: form.eta, status: form.status, note: form.note, url: form.url.trim() || undefined });
       setFormOpen(false); setForm(empty); setEditing(null);
     } catch (e) { setMsg(errText(e)); }
   }
@@ -100,6 +101,7 @@ export default function Parts() {
         <Stat label="Open cost" value={money(cost(open))} foot={`${money(cost(rows.filter((p) => p.status !== "hold")))} total listed`} />
       </Row>
       <Pledges />
+      <Btn title={`Buy list · ${rows.filter((p) => p.status === "hot" || p.status === "need").length} parts by store`} onPress={() => router.push("/buy" as Href)} />
       <Btn title="Add a part" kind="primary" onPress={() => { setEditing(null); setForm(empty); setFormOpen(true); }} />
       <Msg text={msg} />
       <Chips options={FILTERS} value={filter} onChange={setFilter} />
@@ -149,6 +151,7 @@ export default function Parts() {
           <Btn small title="Set an ETA" onPress={() => set("eta")(todayIso())} />
         )}
         <Field label="Note" value={form.note} onChangeText={set("note")} placeholder="which side, size, why" />
+        <Field label="Buy link (optional)" value={form.url} onChangeText={set("url")} placeholder="the exact page to buy it from" autoCapitalize="none" keyboardType="url" />
         <Btn title={editing ? "Save part" : "Add part"} kind="primary" onPress={submit} disabled={!form.name.trim()} />
         {editing && (
           <Btn title="Remove this part" kind="quiet" onPress={async () => {

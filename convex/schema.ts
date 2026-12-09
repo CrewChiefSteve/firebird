@@ -76,6 +76,7 @@ export default defineSchema({
     note: v.string(),
     updated: v.number(),
     public: v.optional(v.boolean()), // listed on the public Adopt-a-part page
+    url: v.optional(v.string()), // the exact page to buy it from, for the Buy list
     sponsor: v.optional(
       v.object({
         name: v.string(),
@@ -161,6 +162,15 @@ export default defineSchema({
     rule: v.optional(v.id("creditRules")), // posted by a monthly credit
     period: v.optional(v.string()), // YYYY-MM the monthly credit was for
   }).index("by_who", ["who", "date"]),
+
+  // A cart someone filled on a vendor's site and shared (Rock Auto's "share cart" link), one per vendor.
+  // The Buy list shows it so Jennifer can open the whole order in one click.
+  carts: defineTable({
+    vendor: v.string(), // vendorKey(), e.g. "Rock Auto"
+    url: v.string(),
+    by: v.string(), // crew.short
+    updated: v.number(),
+  }).index("by_vendor", ["vendor"]),
 
   // A credit that posts itself every month, e.g. Steve's $1,000 shop rent to Jennifer.
   creditRules: defineTable({

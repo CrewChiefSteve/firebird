@@ -25,6 +25,7 @@ export default function ShopLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sprint" options={{ title: "Sprint & progress" }} />
         <Stack.Screen name="payroll" options={{ title: "Payroll" }} />
+        <Stack.Screen name="buy" options={{ title: "Buy list" }} />
         <Stack.Screen name="posts" options={{ title: "Build log posts" }} />
         <Stack.Screen name="post-edit" options={{ title: "Post", presentation: "modal" }} />
       </Stack>

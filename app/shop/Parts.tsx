@@ -6,10 +6,11 @@ import { Id } from "@/convex/_generated/dataModel";
 import { SHOP_PHASES } from "@/lib/project";
 import { money } from "./util";
 import { Pledges } from "./Pledges";
+import { BuyList } from "./BuyList";
 
 type Status = "hot" | "need" | "ordered" | "received" | "installed" | "hold";
 const PRE_ORDER: Status[] = ["hot", "need", "hold"];
-const empty = { name: "", phase: SHOP_PHASES[0], qty: "1", vendor: "", cost: "", pn: "", eta: "", status: "need" as Status, note: "" };
+const empty = { name: "", phase: SHOP_PHASES[0], qty: "1", vendor: "", cost: "", pn: "", eta: "", status: "need" as Status, note: "", url: "" };
 
 export function Parts() {
   const parts = useQuery(api.parts.list);
@@ -36,12 +37,12 @@ export function Parts() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name.trim()) return;
-    await save({ id: editing ?? undefined, name: form.name, phase: form.phase, qty: parseInt(form.qty) || 1, vendor: form.vendor, cost: parseFloat(form.cost) || 0, pn: form.pn, eta: form.eta, status: form.status, note: form.note });
+    await save({ id: editing ?? undefined, name: form.name, phase: form.phase, qty: parseInt(form.qty) || 1, vendor: form.vendor, cost: parseFloat(form.cost) || 0, pn: form.pn, eta: form.eta, status: form.status, note: form.note, url: form.url.trim() || undefined });
     setForm(empty); setEditing(null);
   }
   function edit(p: (typeof rows)[number]) {
     setEditing(p._id);
-    setForm({ name: p.name, phase: p.phase, qty: String(p.qty), vendor: p.vendor, cost: p.cost ? String(p.cost) : "", pn: p.pn, eta: p.eta, status: p.status, note: p.note });
+    setForm({ name: p.name, phase: p.phase, qty: String(p.qty), vendor: p.vendor, cost: p.cost ? String(p.cost) : "", pn: p.pn, eta: p.eta, status: p.status, note: p.note, url: p.url ?? "" });
     document.getElementById("pform")?.scrollIntoView({ block: "nearest" });
   }
 
@@ -53,6 +54,7 @@ export function Parts() {
         <div className="stat"><div className="lbl">Open cost</div><div className="val"><span className="num">{money(openCost)}</span></div><div className="foot">{money(totalCost)} total listed{heldCost > 0 ? ` · ${money(heldCost)} on hold` : ""}</div></div>
       </section>
       <Pledges />
+      <BuyList parts={parts} />
       <section className="panel">
         <header><h2>Parts &amp; Materials</h2><span className="hint">tap a status to advance it · hot = needed now · hold parks it and keeps the research · tap a name to edit</span></header>
         <div className="bd">
@@ -92,6 +94,7 @@ export function Parts() {
             <label className="f">ETA<input type="date" value={form.eta} onChange={set("eta")} /></label>
             <label className="f">Status<select value={form.status} onChange={set("status")}><option value="hot">Hot, needed now</option><option value="need">Need</option><option value="ordered">Ordered</option><option value="received">Received</option><option value="installed">Installed</option><option value="hold">On hold</option></select></label>
             <label className="f span2">Note<input value={form.note} onChange={set("note")} placeholder="which side, size, why" /></label>
+            <label className="f span2">Buy link<input type="url" value={form.url} onChange={set("url")} placeholder="optional: the exact page to buy it from" /></label>
             <div className="row">
               <button className="btn primary" type="submit">{editing ? "Save part" : "Add part"}</button>
               {editing && <button className="btn" type="button" onClick={() => { setEditing(null); setForm(empty); }}>Cancel</button>}
