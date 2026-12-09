@@ -99,7 +99,7 @@ export function throughCutoff(through: string, cutoff?: number) {
 }
 
 /** Mark every unpaid session for `who` that started on or before the cutoff as paid.
- *  Open payments on account go toward those wages first (oldest first) and are closed out,
+ *  Open payments and credits on account go toward those wages first (oldest first) and are closed out,
  *  so the payer only hands over the difference. A payment bigger than the wages is split:
  *  the part that covered the hours closes, the rest stays open toward receipts or later hours. */
 export const markPaid = mutation({
@@ -131,7 +131,7 @@ export const markPaid = mutation({
         await ctx.db.patch(p._id, { amount: left, applied: true, appliedAt: now });
         await ctx.db.insert("payments", {
           who, amount: rest, date: p.date, note: p.note ? `${p.note} · left after hours` : "left after hours",
-          by: p.by, applied: false, createdAt: p.createdAt,
+          by: p.by, applied: false, createdAt: p.createdAt, kind: p.kind, rule: p.rule, period: p.period,
         });
         left = 0;
       }

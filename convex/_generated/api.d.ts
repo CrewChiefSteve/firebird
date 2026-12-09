@@ -9,7 +9,9 @@
  */
 
 import type * as clock from "../clock.js";
+import type * as credits from "../credits.js";
 import type * as crew from "../crew.js";
+import type * as crons from "../crons.js";
 import type * as jobs from "../jobs.js";
 import type * as lib from "../lib.js";
 import type * as parts from "../parts.js";
@@ -30,7 +32,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   clock: typeof clock;
+  credits: typeof credits;
   crew: typeof crew;
+  crons: typeof crons;
   jobs: typeof jobs;
   lib: typeof lib;
   parts: typeof parts;
