@@ -8,6 +8,7 @@ const fields = {
   name: v.string(), phase: v.string(), qty: v.number(), vendor: v.string(), cost: v.number(),
   pn: v.string(), eta: v.string(), status, note: v.string(),
   public: v.optional(v.boolean()),
+  url: v.optional(v.string()),
 };
 
 /** How a sponsor asked to be shown. */
@@ -75,6 +76,43 @@ export const setStatus = mutation({
   handler: async (ctx, { id, status: s }) => {
     await requireCrew(ctx);
     await ctx.db.patch(id, { status: s, updated: Date.now() });
+  },
+});
+
+/** Buy list: mark the parts Jennifer just bought as ordered. Only hot or need parts move. */
+export const markOrdered = mutation({
+  args: { ids: v.array(v.id("parts")) },
+  handler: async (ctx, { ids }) => {
+    await requireCrew(ctx);
+    let n = 0;
+    for (const id of ids) {
+      const p = await ctx.db.get(id);
+      if (p && (p.status === "hot" || p.status === "need")) { await ctx.db.patch(id, { status: "ordered", updated: Date.now() }); n++; }
+    }
+    return n;
+  },
+});
+
+/** Shared carts, one per vendor. */
+export const carts = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireCrew(ctx);
+    return await ctx.db.query("carts").collect();
+  },
+});
+
+/** Save (or with an empty url, clear) the shared cart link for a vendor. */
+export const setCart = mutation({
+  args: { vendor: v.string(), url: v.string() },
+  handler: async (ctx, { vendor, url }) => {
+    const me = await requireCrew(ctx);
+    const clean = url.trim();
+    if (clean && !/^https:\/\//i.test(clean)) throw new Error("That doesn't look like a link. It should start with https://");
+    const row = await ctx.db.query("carts").withIndex("by_vendor", (q) => q.eq("vendor", vendor)).unique();
+    if (!clean) { if (row) await ctx.db.delete(row._id); return; }
+    if (row) await ctx.db.patch(row._id, { url: clean, by: me.short, updated: Date.now() });
+    else await ctx.db.insert("carts", { vendor, url: clean, by: me.short, updated: Date.now() });
   },
 });
 

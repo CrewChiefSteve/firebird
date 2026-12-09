@@ -274,3 +274,9 @@
 .shop table.ledger tr.tot td{border-top:2px solid var(--line);border-bottom:0;background:transparent}
 @media (max-width:900px){.shop .cash-grid{grid-template-columns:1fr}}
 .shop table.ledger.payout tr.grand td{font-size:17px;border-top:3px double var(--line)}
+
+/* buy list */
+.shop details.buy-store{margin-top:8px}
+.shop details.buy-store summary{padding:6px 0;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400}
+.shop table.parts.buy tr.done td{opacity:.55}
+.shop table.parts.buy tr.done td.n{text-decoration:line-through}
