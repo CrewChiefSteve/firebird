@@ -145,10 +145,11 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_who", ["who", "date"]).index("by_date", ["date"]),
 
-  // Money Jennifer has handed someone toward what they're owed, before a full settle-up.
-  // Open payments come off the Payroll payout; settling up closes them out.
+  // Money Jennifer has handed someone toward what they're owed, before a full settle-up,
+  // and credits: something a crew member takes off what they're owed (shop rent, say).
+  // Open rows come off the Payroll payout either way; settling up closes them out.
   payments: defineTable({
-    who: v.string(), // crew.short who got the money
+    who: v.string(), // crew.short who got the money, or who gave the credit
     amount: v.number(), // dollars
     date: v.string(), // YYYY-MM-DD
     note: v.string(),
@@ -156,5 +157,22 @@ export default defineSchema({
     applied: v.boolean(), // closed out by a settle-up
     appliedAt: v.optional(v.number()),
     createdAt: v.number(),
+    kind: v.optional(v.union(v.literal("payment"), v.literal("credit"))), // missing = payment
+    rule: v.optional(v.id("creditRules")), // posted by a monthly credit
+    period: v.optional(v.string()), // YYYY-MM the monthly credit was for
   }).index("by_who", ["who", "date"]),
+
+  // A credit that posts itself every month, e.g. Steve's $1,000 shop rent to Jennifer.
+  creditRules: defineTable({
+    who: v.string(), // crew.short giving the credit
+    amount: v.number(),
+    note: v.string(),
+    day: v.number(), // day of the month it posts, 1-28
+    start: v.string(), // first month, YYYY-MM
+    stopped: v.boolean(),
+    stoppedAt: v.optional(v.number()),
+    skipped: v.optional(v.array(v.string())), // months whose posted credit was taken back; don't post again
+    by: v.string(),
+    createdAt: v.number(),
+  }).index("by_who", ["who"]),
 });

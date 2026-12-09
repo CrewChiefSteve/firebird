@@ -67,7 +67,11 @@ const fixtures = {
   ] satisfies FunctionReturnType<typeof api.receipts.list>,
   "payments:list": [
     { _id: id("payments", "pm1"), _creationTime: 0, who: "steve", amount: 200, date: iso(day(2)), note: "Venmo", by: "jen", applied: false, createdAt: day(2) },
+    { _id: id("payments", "pm2"), _creationTime: 0, who: "steve", amount: 1000, date: iso(day(6)), note: "Shop rent, printers", by: "steve", applied: false, createdAt: day(6), kind: "credit" as const, rule: id("creditRules", "cr1"), period: iso(day(6)).slice(0, 7) },
   ] satisfies FunctionReturnType<typeof api.payments.list>,
+  "credits:rules": [
+    { _id: id("creditRules", "cr1"), _creationTime: 0, who: "steve", amount: 1000, note: "Shop rent, printers", day: 1, start: iso(day(6)).slice(0, 7), stopped: false, by: "steve", createdAt: day(6) },
+  ] satisfies FunctionReturnType<typeof api.credits.rules>,
   "posts:all": [
     { _id: id("posts", "po1"), _creationTime: 0, slug: "demo-floors-are-out", title: "Floors are out", date: iso(day(3)), phase: "rust", summary: "Both floor pans cut out, trunk next.", body: "Cut both floors out today.\n\n- Driver side was worse than it looked\n- Trunk drop-offs are next", photos: [], published: true, createdAt: day(3), updatedAt: day(3) },
     { _id: id("posts", "po2"), _creationTime: 0, slug: "demo-draft", title: "POR-15, coat one", date: iso(day(0)), phase: "por15", summary: "", body: "", photos: [], published: false, createdAt: day(0), updatedAt: day(0) },
