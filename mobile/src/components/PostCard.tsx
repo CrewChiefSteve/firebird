@@ -4,8 +4,8 @@ import { router } from "expo-router";
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "@convex/_generated/api";
 import { F, useColors } from "@/lib/theme";
-import { PROJECT, niceDate, photo } from "@/lib/site";
-import { Card, H3, Label, Muted, P, Pill, Row } from "./ui";
+import { PROJECT, photo } from "@/lib/site";
+import { Card, H3, Muted, P, Pill, Row } from "./ui";
 
 type Post = FunctionReturnType<typeof api.posts.published>[number];
 
@@ -17,7 +17,6 @@ export function PostCard({ post, phase }: { post: Post; phase?: string }) {
       <View style={{ padding: 14, gap: 6 }}>
         <Row>
           <Pill text={phase ?? "Update"} tone="gold" />
-          <Label>{niceDate(post.date)}</Label>
         </Row>
         <H3 style={{ fontSize: 19 }}>{post.title}</H3>
         {post.summary ? <P style={{ color: c.ink2 }}>{post.summary}</P> : null}

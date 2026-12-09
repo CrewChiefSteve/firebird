@@ -5,8 +5,8 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { api } from "@convex/_generated/api";
 import { useQ } from "@/lib/data";
 import { useColors } from "@/lib/theme";
-import { niceDate, photo, postUrl, share } from "@/lib/site";
-import { Btn, Display, Empty, Label, Loading, Muted, Pill, Row, Screen, Sheet } from "@/components/ui";
+import { photo, postUrl, share } from "@/lib/site";
+import { Btn, Display, Empty, Loading, Muted, Pill, Row, Screen, Sheet } from "@/components/ui";
 import { Markdown } from "@/components/Markdown";
 
 export default function PostScreen() {
@@ -21,7 +21,7 @@ export default function PostScreen() {
   if (post === undefined) return <Loading />;
   if (post === null) return <Screen><Empty>That update isn’t published.</Empty></Screen>;
   const phaseName = Object.fromEntries((phases ?? []).map((p) => [p.key, p.name]));
-  const idx = (all ?? []).findIndex((p) => p.slug === slug);
+  const idx = (all ?? []).findIndex((p) => p._id === post._id);
   const newer = all && idx > 0 ? all[idx - 1] : null;
   const older = all && idx >= 0 && idx + 1 < all.length ? all[idx + 1] : null;
   const w = Math.min(width, 720) - 32;
@@ -31,7 +31,6 @@ export default function PostScreen() {
       <Stack.Screen options={{ title: post.title }} />
       <Row>
         <Pill text={phaseName[post.phase] ?? "Update"} tone="gold" />
-        <Label>{niceDate(post.date)}</Label>
       </Row>
       <Display style={{ fontSize: 38, lineHeight: 38 }}>{post.title}</Display>
       {post.photos.map((ph, i) => (

@@ -26,11 +26,14 @@ export const published = query({
   },
 });
 
-/** Public: one post by slug (null if unpublished or missing). */
+/** Public: one post by slug (null if unpublished or missing). An old dated address
+ *  (2026-09-14-back-on-the-bench) still finds the post now that addresses carry no date. */
 export const bySlug = query({
   args: { slug: v.string() },
   handler: async (ctx, { slug }) => {
-    const p = await ctx.db.query("posts").withIndex("by_slug", (q) => q.eq("slug", slug)).unique();
+    const find = (s: string) => ctx.db.query("posts").withIndex("by_slug", (q) => q.eq("slug", s)).unique();
+    const undated = slug.replace(DATE_PREFIX, "");
+    const p = (await find(slug)) ?? (undated !== slug ? await find(undated) : null);
     if (!p || !p.published) return null;
     return await withUrls(ctx, p);
   },
@@ -54,6 +57,9 @@ export const generateUploadUrl = mutation({
   },
 });
 
+// Post addresses carry no date, so a post shared months later doesn't read as old news.
+const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-/;
+
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "update";
 }
@@ -76,9 +82,10 @@ export const save = mutation({
       await ctx.db.patch(id, { ...data, updatedAt: now });
       return id;
     }
-    let slug = `${data.date}-${slugify(data.title)}`;
+    const base = slugify(data.title);
+    let slug = base;
     let n = 2;
-    while (await ctx.db.query("posts").withIndex("by_slug", (q) => q.eq("slug", slug)).unique()) slug = `${data.date}-${slugify(data.title)}-${n++}`;
+    while (await ctx.db.query("posts").withIndex("by_slug", (q) => q.eq("slug", slug)).unique()) slug = `${base}-${n++}`;
     return await ctx.db.insert("posts", { ...data, slug, createdAt: now, updatedAt: now });
   },
 });
@@ -94,8 +101,32 @@ export const remove = mutation({
   },
 });
 
+/** One-time: take the date off the front of every post address.
+ *  npx convex run --prod posts:undateSlugs
+ *  Safe to run again: posts already without a date are left alone. */
+export const undateSlugs = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("posts").collect();
+    const taken = new Set(rows.map((p) => p.slug));
+    const changed: { from: string; to: string }[] = [];
+    for (const p of rows) {
+      if (!DATE_PREFIX.test(p.slug)) continue;
+      const base = p.slug.replace(DATE_PREFIX, "") || "update";
+      let slug = base;
+      let n = 2;
+      while (taken.has(slug)) slug = `${base}-${n++}`;
+      taken.delete(p.slug);
+      taken.add(slug);
+      await ctx.db.patch(p._id, { slug });
+      changed.push({ from: p.slug, to: slug });
+    }
+    return changed;
+  },
+});
+
 /** Admin knob: edit a post's text from the CLI without touching its photos.
- *  npx convex run --prod posts:patchText '{"slug":"2026-09-15-...","summary":"..."}'
+ *  npx convex run --prod posts:patchText '{"slug":"back-on-the-bench","summary":"..."}'
  */
 export const patchText = internalMutation({
   args: { slug: v.string(), title: v.optional(v.string()), summary: v.optional(v.string()), body: v.optional(v.string()) },
@@ -159,9 +190,10 @@ export const adminCreate = internalMutation({
   },
   handler: async (ctx, data) => {
     const now = Date.now();
-    let slug = `${data.date}-${slugify(data.title)}`;
+    const base = slugify(data.title);
+    let slug = base;
     let n = 2;
-    while (await ctx.db.query("posts").withIndex("by_slug", (q) => q.eq("slug", slug)).unique()) slug = `${data.date}-${slugify(data.title)}-${n++}`;
+    while (await ctx.db.query("posts").withIndex("by_slug", (q) => q.eq("slug", slug)).unique()) slug = `${base}-${n++}`;
     await ctx.db.insert("posts", { ...data, slug, createdAt: now, updatedAt: now });
     return slug;
   },
