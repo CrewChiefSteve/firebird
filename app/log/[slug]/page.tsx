@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { PROJECT, niceDate } from "@/lib/project";
+import { PROJECT } from "@/lib/project";
 import { mdToHtml } from "@/lib/md";
 import { Nav, Footer } from "../../Nav";
 import { Share } from "../../Share";
@@ -35,7 +35,7 @@ export default async function PostPage({ params }: Props) {
   ]);
   if (!post) notFound();
   const phaseName = Object.fromEntries(phases.map((p) => [p.key, p.name]));
-  const idx = all.findIndex((p) => p.slug === slug);
+  const idx = all.findIndex((p) => p._id === post._id);
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx + 1 < all.length ? all[idx + 1] : null;
   const url = `${PROJECT.siteUrl}/log/${post.slug}`;
@@ -48,7 +48,6 @@ export default async function PostPage({ params }: Props) {
           <Link className="backlink" href="/#log">← Build log</Link>
           <div className="meta" style={{ display: "flex", gap: 12, alignItems: "center" }}>
             <span className="tag">{phaseName[post.phase] ?? "Update"}</span>
-            <span className="label">{niceDate(post.date)}</span>
           </div>
           <h1>{post.title}</h1>
         </header>

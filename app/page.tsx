@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
-import { PROJECT, niceDate } from "@/lib/project";
+import { PROJECT } from "@/lib/project";
 import { Nav, Footer } from "./Nav";
 import { Countdown } from "./Countdown";
 import { Share } from "./Share";
@@ -39,7 +39,7 @@ export default async function Home() {
             <p>By the time her sixteenth birthday came around the transmission had let go and the car sat behind the house. But a set of brand-new gold-on-chrome Cragar wheels had been waiting in a closet all those years, and Jennifer asked for the TA. For a working family led by a mechanic, that was a do-able request, and Joe and Connie were a little relieved she hadn&rsquo;t asked for something new. The deal: they would get it running, and she&rsquo;d buy the tires. So she got a job at Western Auto and, with her employee discount, bought one tire with each of her first four paychecks.</p>
             <p>She couldn&rsquo;t help showing it off. Friday nights at the local hot spot, and her first competition in anything with four wheels, the High School Drags at KCI Dragstrip. She and her dad kept brainstorming ways to make it faster, and the big block they dropped in, with the A/C compressor pulled in the name of speed, was eventually too much car for the drive to the University of Kansas. She bought something economical, and the Trans Am went back behind the Cobb house for decades.</p>
             <p>That&rsquo;s where Crew Chief Steve came in. As Jennifer&rsquo;s NASCAR career took off she couldn&rsquo;t stop talking about that car, so Steve said: let&rsquo;s bring it back to North Carolina. It rode east on the JJCR hauler, with Joe feeling very mixed about his daughter&rsquo;s car going so far from home. Every year on Jennifer&rsquo;s birthday the team put a little time into it. Every panel came off, every bracket got bagged and tagged, and the body went into primer. Then it waited, the way project cars do.</p>
-            <p>Now the waiting is over. Joe turns 80 on February 14, 2027, and Jennifer wants to hand him the keys. Jennifer, Steve, and Nick are working it in phases, on the clock, and posting everything here as it happens. First goal: a rolling chassis by Christmas. Last goal: Joe behind the wheel of the car he bought for Connie.</p>
+            <p>Now the waiting is over. Joe turns 80 on February 14, 2027, and Jennifer wants to hand him the keys. Jennifer, Steve, and Nick are working it in phases, on the clock, and posting everything here as it happens. First goal: a rolling chassis. Last goal: Joe behind the wheel of the car he bought for Connie.</p>
           </div>
           <div className="people">
             {PROJECT.people.map((pp) => (
@@ -86,7 +86,7 @@ export default async function Home() {
             <div>
               <div className="label">Adopt a part</div>
               <h2>{openParts.length > 0 ? `${openParts.length} part${openParts.length === 1 ? "" : "s"} still need${openParts.length === 1 ? "s" : ""} a sponsor` : "Every listed part has a sponsor"}</h2>
-              <p>Ball joints, bushings, tie rods. Real parts with real prices, going on the car in the next two weeks. Pick one and we&rsquo;ll put your name on it when it goes on.</p>
+              <p>Ball joints, bushings, tie rods. Real parts with real prices, going on the car as the build moves along. Pick one and we&rsquo;ll put your name on it when it goes on.</p>
             </div>
             <Link className="btn-big" href="/parts">See the list &rarr;</Link>
           </div>
@@ -101,7 +101,7 @@ export default async function Home() {
             <article className="post" key={p._id}>
               <div className="img"><Link href={`/log/${p.slug}`}><img src={p.photos[0]?.url ?? PROJECT.heroPhoto} alt="" /></Link></div>
               <div className="tx">
-                <div className="meta"><span className="tag">{phaseName[p.phase] ?? "Update"}</span><span className="label">{niceDate(p.date)}</span></div>
+                <div className="meta"><span className="tag">{phaseName[p.phase] ?? "Update"}</span></div>
                 <h3><Link href={`/log/${p.slug}`}>{p.title}</Link></h3>
                 <p>{p.summary}</p>
                 <Link className="more" href={`/log/${p.slug}`}>Read the update →</Link>
