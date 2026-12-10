@@ -5,13 +5,23 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { PROJECT } from "@/lib/project";
 
-type Part = { _id: Id<"parts">; name: string; phase: string; qty: number; cost: number; vendor: string; pn: string; status: string; sponsor: string | null; pending: boolean; buyUrl: string | null };
+type Part = { _id: Id<"parts">; name: string; phase: string; qty: number; cost: number; vendor: string; pn: string; status: string; sponsor: string | null; pending: boolean; buyUrl: string | null; pick?: boolean };
 const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const shipTo = PROJECT.shipTo.join("\n");
 
 /** What to buy, where, and where to send it. Shown before signing up and again after. */
 function HowToSend({ part }: { part: Part }) {
   const [copied, setCopied] = useState(false);
+  if (part.pick) return (
+    <ol className="sendsteps">
+      <li><b>Don&rsquo;t buy anything yet.</b> We&rsquo;ll get in touch to pick the exact one with you{part.cost > 0 ? `. Budget: about ${money(part.cost * part.qty)}` : ""}.</li>
+      <li>
+        <b>Then it ships to the shop.</b>
+        <address>{PROJECT.shipTo.map((l) => <span key={l}>{l}<br /></span>)}</address>
+      </li>
+      <li><b>Put &ldquo;Trans Am&rdquo; and your name on the order,</b> so we know who to thank when it shows up.</li>
+    </ol>
+  );
   return (
     <ol className="sendsteps">
       <li>
@@ -97,7 +107,7 @@ export function Adopt({ groups }: { groups: { phase: string; parts: Part[] }[] }
       {picked && (
         <form className="pledge" id="pledge" onSubmit={send}>
           <h3>Adopt the {picked.name}</h3>
-          <p className="fine">You buy it straight from the store and ship it to the shop. Here&rsquo;s how:</p>
+          <p className="fine">{picked.pick ? "We pick this one with you first. Here\u2019s how:" : "You buy it straight from the store and ship it to the shop. Here\u2019s how:"}</p>
           <HowToSend part={picked} />
           <div className="grid">
             <label>Your name<input required value={form.name} onChange={set("name")} autoComplete="name" /></label>

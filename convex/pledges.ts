@@ -2,7 +2,7 @@ import { internalAction, internalQuery, mutation, query } from "./_generated/ser
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { requireCrew } from "./lib";
-import { buyLink } from "../lib/buylist";
+import { buyLink, pickTogether } from "../lib/buylist";
 import { PROJECT } from "../lib/project";
 
 const credit = v.union(v.literal("name"), v.literal("company"), v.literal("anon"));
@@ -89,7 +89,10 @@ export const get = internalQuery({
     const p = await ctx.db.get(id);
     if (!p) return null;
     const part = await ctx.db.get(p.partId);
-    return { ...p, qty: part?.qty ?? 1, pn: part?.pn ?? "", vendor: part?.vendor ?? "", buyUrl: part ? buyLink(part)?.url ?? null : null };
+    // A part with nothing picked yet needs a person to follow up, and Jennifer doesn't have the time: Steve gets those.
+    const pick = part ? pickTogether(part) : false;
+    const steve = pick ? await ctx.db.query("crew").withIndex("by_short", (q) => q.eq("short", "steve")).unique() : null;
+    return { ...p, qty: part?.qty ?? 1, pn: part?.pn ?? "", vendor: part?.vendor ?? "", buyUrl: part ? buyLink(part)?.url ?? null : null, pick, pickWith: steve?.email ?? null };
   },
 });
 
@@ -117,17 +120,22 @@ export const notify = internalAction({
     const send = (body: object) =>
       fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
+    // A part with nothing picked yet: the sponsor waits, and their reply goes to whoever follows up.
+    const sponsorReplyTo = p.pick && p.pickWith ? p.pickWith : replyTo;
     const r1 = await send({
-      from, to: [p.email], ...(replyTo ? { reply_to: replyTo } : {}),
+      from, to: [p.email], ...(sponsorReplyTo ? { reply_to: sponsorReplyTo } : {}),
       subject: `Thank you for adopting the ${p.partName}`,
       text: [
         `${p.name},`,
         ``,
         `Thank you. The ${p.partName} on Joe's Trans Am is yours.`,
         ``,
-        `1. Buy it: ${what}`,
-        p.buyUrl ? `   ${p.buyUrl}` : `   Any parts store that carries it will do.`,
-        `2. Ship it to the shop:`,
+        ...(p.pick
+          ? [`1. Don't buy anything yet. We'll get in touch to pick the exact one with you.`,
+             `2. Then it ships to the shop:`]
+          : [`1. Buy it: ${what}`,
+             p.buyUrl ? `   ${p.buyUrl}` : `   Any parts store that carries it will do.`,
+             `2. Ship it to the shop:`]),
         ...PROJECT.shipTo.map((l) => `   ${l}`),
         `3. Put "Trans Am" and your name on the order, so we know who to thank when the box shows up.`,
         ``,
@@ -137,10 +145,12 @@ export const notify = internalAction({
       ].join("\n"),
     });
     const r2 = await send({
-      from, to: [to], reply_to: p.email,
-      subject: `Adopted: ${p.partName} by ${p.name}`,
+      from, to: [...new Set([to, ...(p.pick && p.pickWith ? [p.pickWith] : [])])], reply_to: p.email,
+      subject: p.pick ? `Adopted: ${p.partName} by ${p.name}. Get in touch to pick it` : `Adopted: ${p.partName} by ${p.name}`,
       text: [
-        `Nothing to do. ${p.name}${p.company ? ` (${p.company})` : ""} is buying the ${p.partName} and shipping it to the shop.`,
+        p.pick
+          ? `Get in touch. ${p.name}${p.company ? ` (${p.company})` : ""} adopted the ${p.partName}, which has no store or exact part picked yet. Reply to this email to reach them and pick it together. They were told not to buy anything until they hear from us.`
+          : `Nothing to do. ${p.name}${p.company ? ` (${p.company})` : ""} is buying the ${p.partName} and shipping it to the shop.`,
         `Credit on the site: ${creditText}. Email: ${p.email}`,
         p.message ? `\nTheir note for Joe:\n${p.message}` : "",
         `\nIt's marked ordered, so it's off the Buy list. When the box shows up, mark it received.`,

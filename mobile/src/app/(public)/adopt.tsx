@@ -14,6 +14,16 @@ const shipTo = PROJECT.shipTo.join("\n");
 
 /** What to buy, where, and where to send it. Shown before signing up and again after. */
 function HowToSend({ part }: { part: Part }) {
+  if (part.pick) return (
+    <View style={{ gap: 10 }}>
+      <P><P style={{ fontFamily: F.sans7 }}>1. Don’t buy anything yet. </P>We’ll get in touch to pick the exact one with you{part.cost > 0 ? `. Budget: about ${money(part.cost * part.qty)}` : ""}.</P>
+      <View style={{ gap: 4 }}>
+        <P style={{ fontFamily: F.sans7 }}>2. Then it ships to the shop.</P>
+        <P>{shipTo}</P>
+      </View>
+      <P><P style={{ fontFamily: F.sans7 }}>3. Put “Trans Am” and your name on the order, </P>so we know who to thank when it shows up.</P>
+    </View>
+  );
   return (
     <View style={{ gap: 10 }}>
       <View style={{ gap: 4 }}>
@@ -115,7 +125,7 @@ export default function Adopt() {
           <Thanks done={done} />
           <Btn title="Done" kind="primary" onPress={() => setPicked(null)} />
         </> : <>
-        <Muted>You buy it straight from the store and ship it to the shop. Here’s how:</Muted>
+        <Muted>{picked?.pick ? "We pick this one with you first. Here’s how:" : "You buy it straight from the store and ship it to the shop. Here’s how:"}</Muted>
         {picked && <HowToSend part={picked} />}
         <Field label="Your name" value={form.name} onChangeText={set("name")} autoComplete="name" textContentType="name" />
         <Field label="Email" value={form.email} onChangeText={set("email")} autoComplete="email" keyboardType="email-address" autoCapitalize="none" textContentType="emailAddress" />
