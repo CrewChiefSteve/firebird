@@ -35,3 +35,8 @@ export function buyLink(p: Buyable): { url: string; how: string } | null {
   if (key === "AutoZone") return { url: google("autozone.com", p.name), how: "search on AutoZone" };
   return null;
 }
+
+/** No store and no link yet (the LS swap, paint supplies): a sponsor shouldn't buy just any one, so we pick it with them first. */
+export function pickTogether(p: Buyable) {
+  return vendorKey(p.vendor) === "Not picked yet" && !buyLink(p);
+}
