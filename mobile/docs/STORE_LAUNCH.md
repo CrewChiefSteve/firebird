@@ -12,9 +12,9 @@ Because the Play account is an organization account, Play's 12-tester / 14-day c
 |---|---|
 | App code | Ready for review: in-app account deletion, App Review sign-in, Google sign-in only on Android (guideline 4.8), iPhone-only, trimmed Android permissions, privacy and support links in the app |
 | Website | `/privacy`, `/support`, `/delete-account` pages. They deploy with the website when this branch merges to `main` |
-| EAS | Project `@crewchiefsteve/firebird`. iOS production builds 4 and 5 (Oct 11) predate these changes, so build again. No Android production (AAB) build yet |
-| App Store Connect | App record exists (`ascAppId` 6821679783 in `eas.json`) |
-| Play Console | Check whether the app exists. If it doesn't, create it (step 4) |
+| EAS | Project `@crewchiefsteve/firebird`. Dec 10, 2026: iOS build 7 and Android versionCode 3, both from `main` at `3cf57ce` (self-serve Adopt a part) |
+| App Store Connect | App record `6821679783`. Build 7 is in TestFlight (processed, internal group "Team (Expo)"). Not yet submitted for review |
+| Play Console | App **Trans Am** (`com.crewchiefsteve.firebird`) exists in the CrewChiefSteve Technologies account. versionCode 3 is live on **Internal testing** (uploaded by hand Dec 10). Later builds submit from the command line (step 3) |
 | Store graphics | `mobile/store/`: Play icon, feature graphic, phone screenshots |
 
 Everything below marked **(Steve)** needs a password, the company's legal identity, or a console button. Claude can't do those.
@@ -67,9 +67,28 @@ npx eas-cli@latest build --platform all --profile production
 npx eas-cli@latest submit --platform ios --latest       # to TestFlight
 ```
 
-The **first** Android upload has to go through Play Console by hand (step 4). After that,
-`npx eas-cli@latest submit --platform android --latest` works once a Play service account JSON is set up
-(the company one from `C:\citedbrain\docs\PLAY_SUBMISSION_RUNBOOK.md`, granted on this app).
+Android after the first upload (done Dec 10, 2026):
+
+```bash
+npx eas-cli@latest submit --platform android --latest   # to Internal testing, as a draft
+```
+
+`eas.json` sends Android submissions to the **internal** track with release status **draft**, so nothing reaches a
+tester until you press **Review release → Start rollout** on Internal testing in Play Console. How it's wired
+(set up Dec 10, 2026; background in `C:\citedbrain\docs\PLAY_SUBMISSION_RUNBOOK.md`):
+
+- **Key:** Expo → project firebird → Credentials → Android `com.crewchiefsteve.firebird` → "Google service account
+  key for Expo Submit" is the company service account `ccs-play-publishing@ccs-technologies-487720.iam.gserviceaccount.com`
+  (project `ccs-technologies-487720`). It was already saved in the Expo account for CitedBrain, so it was picked from
+  "Choose saved key". No key file lives in this repo.
+- **Access:** Play Console (signed in as steve@crewchiefsteve.ai, account CrewChiefSteve Technologies, Inc.) →
+  Users and permissions → that service account → App permissions → **Trans Am**: View app information, View app
+  quality information, **Release apps to testing tracks**. It can't release to production. To submit straight to
+  production later, tick "Release to production…" there and change `track` in `eas.json`.
+- **Check:** a test submit of versionCode 3 succeeded Dec 10, 2026. It left a draft release dated 2026-12-10 on
+  Internal testing; discard it in Play Console.
+- **Gotcha:** Play's Chrome session for CrewChiefSteve@gmail.com only shows an old personal developer account that
+  Google closed in 2021. Use the steve@crewchiefsteve.ai login.
 
 Before submitting, test on a phone: sign in with the review account → the crew tabs show sample data with the
 "Sample data" label on More → More → Your account → **Delete my account** works and lands on the public side.
@@ -80,8 +99,11 @@ Then recreate the review account in Clerk (step 2) so it exists for the reviewer
 - [ ] **Create app:** name **Trans Am: Joe's 80th Build** (or see the naming risk above), default language English (US),
       App, **Free**, declarations accepted.
 - [ ] **Production → Countries / regions:** United States.
-- [ ] **Testing → Internal testing → Create release:** upload the `.aab` from step 3 (download it from the EAS build page).
-      Add yourself as a tester and install it from the Play link once.
+- [x] **Testing → Internal testing → Create release:** versionCode 3 uploaded by hand Dec 10, 2026. Testers: the
+      "CrewChiefSteve crew" email list (crewchiefsteve@gmail.com, steve@crewchiefsteve.ai). Email lists are shared
+      by every app in the account.
+      Play testers must use the **Google account** signed in to the phone's Play Store; Play rejects other addresses
+      (it refused jencobb@me.com, an iCloud address). To add Jennifer on Android, use her Google account email.
 - [ ] **Store presence → Main store listing:** text from "Listing copy" below. Graphics from `mobile/store/play/`:
       `icon-512.png`, `feature-graphic.png`, and the phone screenshots in `screenshots/`. When Play asks for the
       AI asset declaration: these are real app captures and our own photos, so choose "Don't label assets".
@@ -113,6 +135,16 @@ Then recreate the review account in Clerk (step 2) so it exists for the reviewer
 ## 5. App Store Connect (Steve)
 
 App record `6821679783`.
+
+**TestFlight testers.** The internal group "Team (Expo)" has crewchiefsteve@gmail.com and joeykuy@gmail.com.
+Apple only lets **users of the App Store Connect team** be internal testers (Users and Access → invite with a role,
+limited to this app). Anyone else goes in an **external** group: invite by email, no team access, but the first
+build in that group needs Beta App Review (usually about a day).
+
+- [ ] **Jennifer:** invited to the team Dec 10, 2026 as jencobb@me.com, role **Developer**, app access **Trans Am only**,
+      no extra resources. Once she accepts Apple's email, open TestFlight → Internal Testing → Team (Expo) →
+      **Add Testers**, tick her, **Add**. Invitees don't show in that list until they accept. Then she installs the
+      **TestFlight** app on her iPhone and accepts the build invite.
 
 - [ ] **App Information:** name and subtitle from "Listing copy". Category **Lifestyle**, secondary **Entertainment**.
       Content rights: the app shows only content we own. Age rating questionnaire: all **None / No** (no UGC from
