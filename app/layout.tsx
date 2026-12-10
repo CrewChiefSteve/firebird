@@ -14,9 +14,9 @@ export const metadata: Metadata = {
     title: PROJECT.title,
     description: PROJECT.tagline,
     url: PROJECT.siteUrl + "/",
-    images: [{ url: PROJECT.siteUrl + PROJECT.heroPhoto, width: 1600, height: 1200, alt: "The Trans Am shell on its dolly in the shop" }],
+    images: [{ url: PROJECT.siteUrl + PROJECT.sharePhoto, width: 1200, height: 628, alt: "Joe Cobb and his daughter Jennifer at the track" }],
   },
-  twitter: { card: "summary_large_image", title: PROJECT.title, description: PROJECT.tagline, images: [PROJECT.siteUrl + PROJECT.heroPhoto] },
+  twitter: { card: "summary_large_image", title: PROJECT.title, description: PROJECT.tagline, images: [PROJECT.siteUrl + PROJECT.sharePhoto] },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Trans Am", statusBarStyle: "black-translucent" },
   icons: {
