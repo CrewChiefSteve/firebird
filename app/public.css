@@ -189,6 +189,11 @@ footer .sp{flex:1}
 .pledge .actions button.quiet{background:transparent;color:var(--ink)}
 .pledge .fine{font-family:var(--sans);font-size:13px;color:var(--muted);margin:0}
 .pledge .ok{font-family:var(--sans);font-size:17px;margin:0}
+.sendsteps{margin:0;padding-left:1.3em;display:grid;gap:10px;font-family:var(--sans);font-size:15px}
+.sendsteps a{color:var(--oxide);font-weight:700}
+.sendsteps .pnum{font-family:var(--mono,monospace)}
+.sendsteps address{font-style:normal;margin:6px 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--bg)}
+.sendsteps button.quiet{font-family:var(--sans);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:7px 12px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 @media (max-width:700px){.adopt-call{grid-template-columns:1fr}.plist .p{grid-template-columns:1fr auto}.plist .p .cost{grid-column:2}.pledge .grid{grid-template-columns:1fr}}
 
 .plist .p .hotnow{display:inline-block;margin-left:8px;font-family:var(--sans);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--oxide);border:1px solid var(--oxide);border-radius:999px;padding:1px 7px;vertical-align:middle}

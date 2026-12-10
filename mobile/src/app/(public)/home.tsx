@@ -8,10 +8,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@convex/_generated/api";
 import { useQ } from "@/lib/data";
 import { F, useColors } from "@/lib/theme";
-import { PROJECT, daysUntil, isOpenPart, niceDate, photo, share } from "@/lib/site";
+import { PROJECT, daysUntil, niceDate, photo, share } from "@/lib/site";
 import { STORY } from "@/lib/story";
-import { Body, Btn, Card, Display, H2, Label, Muted, P, Row, Section } from "@/components/ui";
+import { Body, Btn, Card, Display, Label, Muted, P, Row, Section } from "@/components/ui";
 import { PostCard } from "@/components/PostCard";
+import { AdoptCard } from "@/components/AdoptCard";
 
 function Countdown() {
   const c = useColors();
@@ -75,7 +76,6 @@ export default function Home() {
   const posts = useQ(api.posts.published);
   const parts = useQ(api.parts.publicList);
   const phaseName = Object.fromEntries((phases ?? []).map((p) => [p.key, p.name]));
-  const openParts = (parts ?? []).filter(isOpenPart);
   const sponsors = Array.from(new Set((parts ?? []).map((p) => p.sponsor).filter((s): s is string => !!s)));
   const thanks = [...sponsors, ...PROJECT.thanks];
   // No header on this screen, so once the hero scrolls away a bar fades in behind the status bar.
@@ -108,16 +108,7 @@ export default function Home() {
       <View style={{ padding: 16, gap: 28 }}>
         <Phases />
 
-        {parts && parts.length > 0 && (
-          <Card style={{ backgroundColor: c.paper, gap: 10 }}>
-            <Label>Adopt a part</Label>
-            <H2 style={{ fontFamily: F.disp, fontSize: 28 }}>
-              {openParts.length > 0 ? `${openParts.length} part${openParts.length === 1 ? "" : "s"} still need${openParts.length === 1 ? "s" : ""} a sponsor` : "Every listed part has a sponsor"}
-            </H2>
-            <P style={{ color: c.ink2 }}>Ball joints, bushings, tie rods. Real parts with real prices, going on the car soon. Pick one and we’ll put your name on it when it goes on.</P>
-            <Btn title="See the list →" kind="gold" onPress={() => router.push("/adopt")} />
-          </Card>
-        )}
+        <AdoptCard />
 
         <Section title="Build log" hint={posts ? `${posts.length} update${posts.length === 1 ? "" : "s"}` : undefined}
           right={posts && posts.length > 2 ? <Btn title="All" small onPress={() => router.push("/log")} /> : null}>

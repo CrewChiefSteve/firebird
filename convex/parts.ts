@@ -1,6 +1,7 @@
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireCrew } from "./lib";
+import { buyLink } from "../lib/buylist";
 
 // hot = needed now, need = on the list, hold = parked (keeps the research, drops out of totals and the public page)
 const status = v.union(v.literal("hot"), v.literal("need"), v.literal("ordered"), v.literal("received"), v.literal("installed"), v.literal("hold"));
@@ -18,7 +19,7 @@ export function sponsorLabel(s: { name: string; company?: string; credit: "name"
   return s.name;
 }
 
-/** Public: the parts the crew chose to list, with sponsor credit but no email or notes. */
+/** Public: the parts the crew chose to list, with sponsor credit and where to buy each one, but no email or notes. */
 export const publicList = query({
   args: {},
   handler: async (ctx) => {
@@ -27,7 +28,7 @@ export const publicList = query({
     for (const p of all) {
       if (!p.public || p.status === "hold") continue;
       const pending = p.sponsor ? false : !!(await ctx.db.query("pledges").withIndex("by_part", (q) => q.eq("partId", p._id)).filter((q) => q.eq(q.field("status"), "new")).first());
-      out.push({ _id: p._id, name: p.name, phase: p.phase, qty: p.qty, cost: p.cost, vendor: p.vendor, pn: p.pn, status: p.status, sponsor: p.sponsor ? sponsorLabel(p.sponsor) : null, pending });
+      out.push({ _id: p._id, name: p.name, phase: p.phase, qty: p.qty, cost: p.cost, vendor: p.vendor, pn: p.pn, status: p.status, sponsor: p.sponsor ? sponsorLabel(p.sponsor) : null, pending, buyUrl: buyLink(p)?.url ?? null });
     }
     return out;
   },

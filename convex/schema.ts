@@ -100,6 +100,7 @@ export default defineSchema({
     status: v.union(v.literal("new"), v.literal("confirmed"), v.literal("declined")),
     createdAt: v.number(),
     decidedAt: v.optional(v.number()),
+    prevStatus: v.optional(v.union(v.literal("hot"), v.literal("need"))), // the part's status before the sponsor took it, for Release
   }).index("by_status", ["status"]).index("by_part", ["partId"]),
 
   phases: defineTable({

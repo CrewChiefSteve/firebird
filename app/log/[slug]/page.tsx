@@ -7,6 +7,7 @@ import { PROJECT } from "@/lib/project";
 import { mdToHtml } from "@/lib/md";
 import { Nav, Footer } from "../../Nav";
 import { Share } from "../../Share";
+import { AdoptCall } from "../../AdoptCall";
 
 export const revalidate = 60;
 
@@ -28,10 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
-  const [post, phases, all] = await Promise.all([
+  const [post, phases, all, parts] = await Promise.all([
     fetchQuery(api.posts.bySlug, { slug }),
     fetchQuery(api.phases.list),
     fetchQuery(api.posts.published),
+    fetchQuery(api.parts.publicList),
   ]);
   if (!post) notFound();
   const phaseName = Object.fromEntries(phases.map((p) => [p.key, p.name]));
@@ -60,6 +62,7 @@ export default async function PostPage({ params }: Props) {
           </div>
         )}
         <div className="body" dangerouslySetInnerHTML={{ __html: mdToHtml(post.body) }} />
+        <div style={{ marginTop: 32 }}><AdoptCall parts={parts} /></div>
         <Share url={url} />
         <p style={{ marginTop: 24, fontFamily: "var(--sans)", fontSize: 14, display: "flex", gap: 16, flexWrap: "wrap" }}>
           {older && <Link className="backlink" href={`/log/${older.slug}`}>← {older.title}</Link>}

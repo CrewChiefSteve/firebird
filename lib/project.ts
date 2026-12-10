@@ -5,6 +5,8 @@ export const PROJECT = {
   heroPhoto: "/photos/2026-09-14/shell-on-the-dolly.jpg",
   // The home page's link preview on Facebook and elsewhere: Joe and Jennifer, cropped to 1200 x 628.
   sharePhoto: "/photos/share/joe-and-jennifer-1200x628.jpg",
+  // Where Adopt-a-part sponsors ship the parts they buy.
+  shipTo: ["Jennifer Jo Cobb Racing", "804A Performance Rd", "Mooresville, NC 28115"],
   milestones: {
     rolling: { label: "Rolling chassis", date: "2026-12-25" },
     birthday: { label: "Joe's 80th birthday drive", date: "2027-02-14" },
