@@ -3,6 +3,8 @@ export const PROJECT = {
   tagline: "Her first car. His 80th birthday. A crew of three.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://firebird.crewchiefsteve.com",
   heroPhoto: "/photos/2026-09-14/shell-on-the-dolly.jpg",
+  // The home page's link preview on Facebook and elsewhere: Joe and Jennifer, cropped to 1200 x 628.
+  sharePhoto: "/photos/share/joe-and-jennifer-1200x628.jpg",
   milestones: {
     rolling: { label: "Rolling chassis", date: "2026-12-25" },
     birthday: { label: "Joe's 80th birthday drive", date: "2027-02-14" },
