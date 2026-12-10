@@ -5,12 +5,12 @@ import { PROJECT } from "@/lib/project";
 import { Nav, Footer } from "./Nav";
 import { Countdown } from "./Countdown";
 import { Share } from "./Share";
+import { AdoptCall } from "./AdoptCall";
 
 export const revalidate = 60;
 
 export default async function Home() {
   const [phases, posts, parts] = await Promise.all([fetchQuery(api.phases.list), fetchQuery(api.posts.published), fetchQuery(api.parts.publicList)]);
-  const openParts = parts.filter((p) => !p.sponsor && !p.pending && (p.status === "need" || p.status === "hot"));
   const sponsors = Array.from(new Set(parts.map((p) => p.sponsor).filter((s): s is string => !!s)));
   const thanks = [...sponsors, ...PROJECT.thanks];
   const phaseName = Object.fromEntries(phases.map((p) => [p.key, p.name]));
@@ -82,14 +82,7 @@ export default async function Home() {
 
       {parts.length > 0 && (
         <section id="adopt"><div className="wrap">
-          <div className="adopt-call">
-            <div>
-              <div className="label">Adopt a part</div>
-              <h2>{openParts.length > 0 ? `${openParts.length} part${openParts.length === 1 ? "" : "s"} still need${openParts.length === 1 ? "s" : ""} a sponsor` : "Every listed part has a sponsor"}</h2>
-              <p>Ball joints, bushings, tie rods. Real parts with real prices, going on the car as the build moves along. Pick one and we&rsquo;ll put your name on it when it goes on.</p>
-            </div>
-            <Link className="btn-big" href="/parts">See the list &rarr;</Link>
-          </div>
+          <AdoptCall parts={parts} />
         </div></section>
       )}
 

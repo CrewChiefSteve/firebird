@@ -8,6 +8,7 @@ import { useColors } from "@/lib/theme";
 import { photo, postUrl, share } from "@/lib/site";
 import { Btn, Display, Empty, Loading, Muted, Pill, Row, Screen, Sheet } from "@/components/ui";
 import { Markdown } from "@/components/Markdown";
+import { AdoptCard } from "@/components/AdoptCard";
 
 export default function PostScreen() {
   const c = useColors();
@@ -40,6 +41,7 @@ export default function PostScreen() {
         </Pressable>
       ))}
       <Markdown text={post.body} />
+      <AdoptCard />
       <Btn title="Share this update" onPress={() => share(postUrl(post.slug), post.title)} />
       <View style={{ gap: 8 }}>
         {older && <Btn kind="quiet" title={`← ${older.title}`} onPress={() => router.replace({ pathname: "/post/[slug]", params: { slug: older.slug } })} />}
