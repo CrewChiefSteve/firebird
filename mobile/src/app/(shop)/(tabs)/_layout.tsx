@@ -10,7 +10,7 @@ const icon = (name: Icon) => ({ color, size }: { color: ColorValue; size: number
 
 export default function ShopTabs() {
   const c = useColors();
-  // Badges: who's on the clock, jobs marked do-now, pledges waiting on Jennifer.
+  // Badges: who's on the clock, jobs marked do-now, and any older pledge still waiting for a Confirm (new ones need none).
   const board = useQ(api.clock.board);
   const jobs = useQ(api.jobs.list);
   const pledges = useQ(api.pledges.list);

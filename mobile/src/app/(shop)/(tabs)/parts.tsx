@@ -18,36 +18,53 @@ const statusOpts = [["hot", "Hot"], ["need", "Need"], ["ordered", "Ordered"], ["
 const empty = { name: "", phase: SHOP_PHASES[0], qty: "1", vendor: "", cost: "", pn: "", eta: "", status: "need" as Status, note: "", url: "" };
 const FILTERS = [["open", "Still to get"], ["hot", "Hot"], ["all", "All"], ["done", "Received & on"], ["hold", "On hold"]] as const;
 
+/** Sponsors from Adopt a part. Nothing to approve: they buy the part and ship it, and it's already marked ordered.
+ *  Release is for a part that never shows up: their name comes off and the part goes back on the Buy list. */
 function Pledges() {
   const c = useColors();
   const pledges = useQ(api.pledges.list);
   const decide = useM(api.pledges.decide);
   const [showOld, setShowOld] = useState(false);
   if (!pledges || pledges.length === 0) return null;
-  const fresh = pledges.filter((p) => p.status === "new");
-  const old = pledges.filter((p) => p.status !== "new");
-  const creditText = (p: Doc<"pledges">) => (p.credit === "anon" ? "anonymous" : p.credit === "company" ? `as ${p.company}` : `as ${p.name}`);
+  type Pl = (typeof pledges)[number];
+  const legacy = pledges.filter((p) => p.status === "new");
+  const coming = pledges.filter((p) => p.status === "confirmed" && p.partStatus === "ordered");
+  const old = pledges.filter((p) => p.status === "declined" || (p.status === "confirmed" && p.partStatus !== "ordered"));
+  const creditText = (p: Pl) => (p.credit === "anon" ? "anonymous" : p.credit === "company" ? `as ${p.company}` : `as ${p.name}`);
+  const release = async (p: Pl) => {
+    if (await confirm(`Release ${p.name} from the ${p.partName}?`, `Their name comes off it${p.partStatus === "ordered" ? " and it goes back on the Buy list" : ""}.`, "Release", true)) decide({ id: p._id, action: "decline" });
+  };
   return (
-    <Section title="Part pledges" hint={fresh.length === 0 ? "nothing waiting" : `${fresh.length} waiting on Jennifer`}>
-      {fresh.map((p) => (
+    <Section title="Sponsors" hint={coming.length === 0 ? "no parts on the way" : `${coming.length} on the way · nothing to do`}>
+      {legacy.map((p) => (
         <Card key={p._id} accent={c.gold}>
           <P style={{ fontFamily: F.sans7 }}>{p.name}{p.company ? `, ${p.company}` : ""} <Muted>· {fmtDate(p.createdAt)}</Muted></P>
-          <P><P style={{ fontFamily: F.sans6 }}>{p.partName}</P> · {p.how === "ship" ? "will buy it and ship it to the shop" : "wants to cover the cost"} · credit {creditText(p)}</P>
+          <P><P style={{ fontFamily: F.sans6 }}>{p.partName}</P> · {p.how === "ship" ? "will buy it and ship it to the shop" : "wants to cover the cost"} · credit {creditText(p)} (older pledge)</P>
           <Muted>{p.email}</Muted>
-          {p.message ? <Muted style={{ fontStyle: "italic" }}>“{p.message}”</Muted> : null}
           <Row wrap>
             <Btn small kind="primary" title="Confirm" onPress={() => decide({ id: p._id, action: "confirm" })} />
-            <Btn small title="Email them" onPress={() => Linking.openURL(`mailto:${p.email}?subject=${encodeURIComponent("Joe's Trans Am: " + p.partName)}`)} />
             <Btn small kind="quiet" title="Decline" onPress={async () => { if (await confirm(`Decline ${p.name}'s pledge for ${p.partName}?`, "", "Decline", true)) decide({ id: p._id, action: "decline" }); }} />
           </Row>
         </Card>
       ))}
-      {fresh.length === 0 && <Empty>No new pledges.</Empty>}
-      {old.length > 0 && <Btn small kind="quiet" title={`${showOld ? "Hide" : "Show"} ${old.length} decided`} onPress={() => setShowOld((s) => !s)} />}
+      {coming.length === 0 && legacy.length === 0 && <Empty>No parts on the way. When someone adopts a part, it shows up here and comes off the Buy list.</Empty>}
+      {coming.map((p) => (
+        <Card key={p._id} accent={c.gold}>
+          <P style={{ fontFamily: F.sans7 }}>{p.name}{p.company ? `, ${p.company}` : ""} <Muted>· {fmtDate(p.createdAt)} · credit {creditText(p)}</Muted></P>
+          <P>Shipping the <P style={{ fontFamily: F.sans6 }}>{p.partName}</P> to the shop. Mark it received when it arrives.</P>
+          <Muted>{p.email}</Muted>
+          {p.message ? <Muted style={{ fontStyle: "italic" }}>“{p.message}”</Muted> : null}
+          <Row wrap>
+            <Btn small title="Email them" onPress={() => Linking.openURL(`mailto:${p.email}?subject=${encodeURIComponent("Joe's Trans Am: " + p.partName)}`)} />
+            <Btn small kind="quiet" title="Release" onPress={() => release(p)} />
+          </Row>
+        </Card>
+      ))}
+      {old.length > 0 && <Btn small kind="quiet" title={`${showOld ? "Hide" : "Show"} ${old.length} arrived or released`} onPress={() => setShowOld((s) => !s)} />}
       {showOld && old.map((p) => (
         <Card key={p._id} style={{ paddingVertical: 10 }}>
-          <P>{p.name}{p.company ? `, ${p.company}` : ""} <Muted>· {p.partName} · {p.status}{p.decidedAt ? ` ${fmtDate(p.decidedAt)}` : ""}</Muted></P>
-          {p.status === "confirmed" && <Btn small kind="quiet" title="Undo" onPress={async () => { if (await confirm("Take the sponsor off this part?", "", "Undo", true)) decide({ id: p._id, action: "decline" }); }} />}
+          <P>{p.name}{p.company ? `, ${p.company}` : ""} <Muted>· {p.partName} · {p.status === "declined" ? `released${p.decidedAt ? ` ${fmtDate(p.decidedAt)}` : ""}` : p.partStatus}</Muted></P>
+          {p.status === "confirmed" && <Btn small kind="quiet" title="Release" onPress={() => release(p)} />}
         </Card>
       ))}
     </Section>

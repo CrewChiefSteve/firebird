@@ -31,7 +31,8 @@ Everything below marked **(Steve)** needs a password, the company's legal identi
    car, which is fair use, and the app and listing say it isn't affiliated with GM. Apple 5.2.1 and Play's
    impersonation policy could still flag the app name. If either store objects, rename the listing to something like
    "Joe's 80th Birthday Build" (the home-screen label can stay "Trans Am").
-3. **Adopt a part.** The pledge form takes no money. It sends Jennifer a name and email. Apple's donation rules
+3. **Adopt a part.** The form takes no money. It records a name and email, then shows (and emails) which part to buy
+   at an outside store and the shop's address to ship it to. Apple's donation rules
    (3.2.1(vi), 3.2.2(iv)) are about collecting money in the app, so they shouldn't apply, but the review notes say so up front.
 
 ## 1. Merge and deploy (Claude or Steve)
@@ -92,7 +93,7 @@ Then recreate the review account in Clerk (step 2) so it exists for the reviewer
     username `appreview@crewchiefsteve.ai`, the password, and the note from "Review notes" below.
   - Content rating: category **All Other App Types**. Answer **No** to violence, sexuality, language, controlled
     substances, crude humor, gambling, and location sharing. "Users can interact or exchange content": **No** (only
-    the three-person crew posts. The pledge form is a private note to Jennifer). "Digital purchases": **No**.
+    the three-person crew posts. The Adopt-a-part form only records who is sending which part). "Digital purchases": **No**.
     Expected result: Everyone / PEGI 3.
   - Target audience: **18 and over**. That keeps the app out of the Families policy, and the pledge form collects an email.
   - News app **No**, government app **No**, financial features **None**, health **No**.
@@ -151,7 +152,7 @@ App record `6821679783`.
 > • A live countdown to Joe's birthday drive
 > • Progress on every phase, from rust repair to paint
 > • The build log: every update, with photos from the shop
-> • Adopt a part: pick a part the car still needs and put your name on it. Nothing is paid in the app; Jennifer gets in touch by email.
+> • Adopt a part: pick a part the car still needs, order it from the parts store, ship it to the shop, and your name goes on it. Nothing is paid in the app.
 >
 > The crew runs the restoration from the Crew tab: time clock, job board, parts list, a ledger of every dollar spent with receipt photos, the build-log editor and payroll.
 >
@@ -169,8 +170,9 @@ App record `6821679783`.
 > so you can try every button: time clock, job board, parts, ledger (the camera button photographs a receipt), and
 > under More: sprint, build-log posts and payroll. More → Your account → Delete my account deletes the account.
 >
-> Adopt a part takes no payment. The form sends the family a name and email, and they arrange the rest themselves. It is
-> not a charity and the app never handles money.
+> Adopt a part takes no payment. The form records a name and email, then shows which part to buy from an outside
+> parts store (a link to the store's own site) and the shop's address to ship it to. The person buys it there,
+> outside the app. It is not a charity and the app never handles money.
 >
 > On iPhone, sign-in is by emailed code or password only (no third-party sign-in).
 

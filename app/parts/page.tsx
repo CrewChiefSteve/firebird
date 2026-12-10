@@ -41,7 +41,7 @@ export default async function PartsPage() {
         </header>
         <div className="adopt-intro">
           <p>Joe Cobb turns 80 on February 14, 2027, and his daughter Jennifer wants him driving the Trans Am he bought for her mom. Jennifer, Steve, and Nick are doing the work. The parts below are what it takes to get the car back on its wheels.</p>
-          <p>If you&rsquo;d like to be part of it, pick a part. Cover the cost, or order it yourself and ship it to the shop. When it goes on the car, your name goes on the build log next to it, or you can stay anonymous. Nothing is paid on this page. Jennifer will get in touch to sort out the details.</p>
+          <p>If you&rsquo;d like to be part of it, pick a part. We&rsquo;ll show you exactly what to order, where to find it, and the shop&rsquo;s address. You buy it straight from the store and ship it to us. Your name goes on the part right away, and on the build log when it goes on the car, or you can stay anonymous. Nothing is paid on this page.</p>
         </div>
         <Adopt groups={groups} />
         <p className="fine" style={{ fontFamily: "var(--sans)", fontSize: 13, color: "var(--muted)", marginTop: 24 }}>

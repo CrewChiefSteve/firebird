@@ -58,7 +58,7 @@ const fixtures = {
     { _id: id("parts", "p5"), _creationTime: 0, name: "Shaker hood scoop", phase: "Body & Paint", qty: 1, vendor: "", cost: 450, pn: "", eta: "", status: "hold" as const, note: "keep the research, later", updated: day(9) },
   ] satisfies FunctionReturnType<typeof api.parts.list>,
   "pledges:list": [
-    { _id: id("pledges", "pl1"), _creationTime: 0, partId: id("parts", "p1"), partName: "Upper ball joints", name: "Sam Rivera", email: "sam@example.com", credit: "name" as const, how: "cost" as const, message: "Happy birthday, Joe!", status: "new" as const, createdAt: day(0.5) },
+    { _id: id("pledges", "pl1"), _creationTime: 0, partId: id("parts", "p1"), partName: "Upper ball joints", name: "Sam Rivera", email: "sam@example.com", credit: "name" as const, how: "ship" as const, message: "Happy birthday, Joe!", status: "confirmed" as const, createdAt: day(0.5), decidedAt: day(0.5), prevStatus: "hot" as const, partStatus: "ordered" as const },
   ] satisfies FunctionReturnType<typeof api.pledges.list>,
   "receipts:list": [
     { _id: id("receipts", "r1"), _creationTime: 0, who: "steve", date: iso(day(1)), vendor: "Lowe's", total: 64.12, phase: "rust", note: "flap discs, cutoff wheels", reimbursed: false, createdAt: day(1), url: null },
