@@ -38,7 +38,7 @@ export const submit = mutation({
       partId: args.partId, partName: part.name, name, email, company, credit: args.credit, how: "ship", message,
       status: "confirmed", createdAt: now, decidedAt: now, prevStatus: part.status,
     });
-    await ctx.db.patch(part._id, { sponsor: { name, company, credit: args.credit, pledgeId: id }, status: "ordered", updated: now });
+    await ctx.db.patch(part._id, { sponsor: { name, company, credit: args.credit, pledgeId: id }, status: "ordered", inCart: undefined, updated: now });
     await ctx.scheduler.runAfter(0, internal.pledges.notify, { id });
     return id;
   },

@@ -6,7 +6,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { SHOP_PHASES } from "@/lib/project";
 import { money } from "./util";
 import { Pledges } from "./Pledges";
-import { BuyList } from "./BuyList";
+import { BuyList, CartPrompt } from "./BuyList";
 
 type Status = "hot" | "need" | "ordered" | "received" | "installed" | "hold";
 const PRE_ORDER: Status[] = ["hot", "need", "hold"];
@@ -53,6 +53,7 @@ export function Parts() {
         <div className={`stat${hot.length > 0 ? " hotlist" : ""}`}><div className="lbl">Hot list</div><div className="val"><span className="num">{money(hotCost)}</span></div><div className="foot">{hot.length === 0 ? "nothing marked hot" : `${hot.length} part${hot.length === 1 ? "" : "s"} needed now`}</div></div>
         <div className="stat"><div className="lbl">Open cost</div><div className="val"><span className="num">{money(openCost)}</span></div><div className="foot">{money(totalCost)} total listed{heldCost > 0 ? ` · ${money(heldCost)} on hold` : ""}</div></div>
       </section>
+      <CartPrompt parts={parts} />
       <Pledges />
       <BuyList parts={parts} />
       <section className="panel">

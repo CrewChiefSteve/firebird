@@ -55,6 +55,7 @@ const fixtures = {
     { _id: id("parts", "p2"), _creationTime: 0, name: "POR-15 Rust Preventive, black, quart", phase: "POR-15", qty: 1, vendor: "Summit", cost: 54.99, pn: "", eta: iso(day(-3)), status: "ordered" as const, note: "", updated: day(2) },
     { _id: id("parts", "p3"), _creationTime: 0, name: "Subframe body bushing kit", phase: "Front Clip", qty: 1, vendor: "NPD", cost: 89.95, pn: "", eta: "", status: "need" as const, note: "", updated: day(3), public: true, sponsor: { name: "Pat Smith", credit: "name" as const } },
     { _id: id("parts", "p4"), _creationTime: 0, name: "Trunk floor pan", phase: "Rust Repair", qty: 1, vendor: "LMC", cost: 189, pn: "", eta: "", status: "installed" as const, note: "", updated: day(6) },
+    { _id: id("parts", "p6"), _creationTime: 0, name: "Lower ball joints", phase: "Front Clip", qty: 2, vendor: "Rock Auto", cost: 18.89, pn: "Moog K6145", eta: "", status: "need" as const, note: "", updated: day(1), inCart: { by: "jen", at: day(0.1) } },
     { _id: id("parts", "p5"), _creationTime: 0, name: "Shaker hood scoop", phase: "Body & Paint", qty: 1, vendor: "", cost: 450, pn: "", eta: "", status: "hold" as const, note: "keep the research, later", updated: day(9) },
   ] satisfies FunctionReturnType<typeof api.parts.list>,
   "pledges:list": [

@@ -280,3 +280,15 @@
 .shop details.buy-store summary{padding:6px 0;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400}
 .shop table.parts.buy tr.done td{opacity:.55}
 .shop table.parts.buy tr.done td.n{text-decoration:line-through}
+.shop table.parts.buy td.acts{white-space:nowrap;text-align:right}
+.shop table.parts.buy td.acts .btn{margin-left:6px}
+.shop table.parts.buy tr.done td.acts{opacity:1}
+
+/* cart prompt: parts ticked on the Buy list whose order hasn't been marked placed */
+.shop .cart-prompt{background:var(--accent-soft);border:1px solid var(--accent);border-left-width:4px;border-radius:6px;padding:2px 16px;box-shadow:var(--shadow)}
+.shop .cart-prompt .r{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0}
+.shop .cart-prompt .r+.r{border-top:1px solid var(--line)}
+.shop .cart-prompt .q{font-weight:700}
+.shop .cart-prompt .m{font-size:12px;color:var(--muted)}
+.shop .cart-prompt .hint{padding:8px 0}
+@media (max-width:700px){.shop .cart-prompt .r{grid-template-columns:1fr}}
