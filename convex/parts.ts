@@ -1,7 +1,8 @@
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireCrew } from "./lib";
-import { buyLink, pickTogether } from "../lib/buylist";
+import { Doc } from "./_generated/dataModel";
+import { buyLink, pickTogether, toBuy } from "../lib/buylist";
 
 // hot = needed now, need = on the list, hold = parked (keeps the research, drops out of totals and the public page)
 const status = v.union(v.literal("hot"), v.literal("need"), v.literal("ordered"), v.literal("received"), v.literal("installed"), v.literal("hold"));
@@ -50,12 +51,15 @@ export const list = query({
   },
 });
 
+/** A cart tick only means something while the part is still to buy. Any other status drops it. */
+const cartTick = (s: Doc<"parts">["status"]) => (toBuy(s) ? {} : { inCart: undefined });
+
 export const save = mutation({
   args: { id: v.optional(v.id("parts")), ...fields },
   handler: async (ctx, { id, ...data }) => {
     await requireCrew(ctx);
     const row = { ...data, name: data.name.trim(), updated: Date.now() };
-    if (id) { await ctx.db.patch(id, row); return id; }
+    if (id) { await ctx.db.patch(id, { ...row, ...cartTick(row.status) }); return id; }
     return await ctx.db.insert("parts", row);
   },
 });
@@ -68,7 +72,7 @@ export const advance = mutation({
     if (!p) return;
     // Tap-to-advance walks the buying workflow. Hot behaves like need; hold comes back to need.
     const next = p.status === "hot" ? "ordered" : p.status === "hold" ? "need" : p.status === "need" ? "ordered" : p.status === "ordered" ? "received" : p.status === "received" ? "installed" : "need";
-    await ctx.db.patch(id, { status: next, updated: Date.now() });
+    await ctx.db.patch(id, { status: next, ...cartTick(next), updated: Date.now() });
   },
 });
 
@@ -76,7 +80,29 @@ export const setStatus = mutation({
   args: { id: v.id("parts"), status },
   handler: async (ctx, { id, status: s }) => {
     await requireCrew(ctx);
-    await ctx.db.patch(id, { status: s, updated: Date.now() });
+    await ctx.db.patch(id, { status: s, ...cartTick(s), updated: Date.now() });
+  },
+});
+
+/**
+ * Buy list: tick parts as in the store's cart, or untick them. The tick is saved on the part, so the phone,
+ * the website and everyone on the crew see the same cart, and it's still there after the app closes.
+ * Only hot or need parts take a tick.
+ */
+export const setInCart = mutation({
+  args: { ids: v.array(v.id("parts")), on: v.boolean() },
+  handler: async (ctx, { ids, on }) => {
+    const me = await requireCrew(ctx);
+    const now = Date.now();
+    let n = 0;
+    for (const id of ids) {
+      const p = await ctx.db.get(id);
+      if (!p || !!p.inCart === on) continue;
+      if (on && !toBuy(p.status)) continue;
+      await ctx.db.patch(id, { inCart: on ? { by: me.short, at: now } : undefined });
+      n++;
+    }
+    return n;
   },
 });
 
@@ -88,7 +114,7 @@ export const markOrdered = mutation({
     let n = 0;
     for (const id of ids) {
       const p = await ctx.db.get(id);
-      if (p && (p.status === "hot" || p.status === "need")) { await ctx.db.patch(id, { status: "ordered", updated: Date.now() }); n++; }
+      if (p && toBuy(p.status)) { await ctx.db.patch(id, { status: "ordered", inCart: undefined, updated: Date.now() }); n++; }
     }
     return n;
   },
@@ -142,7 +168,7 @@ export const adminUpsert = internalMutation({
     for (const r of rows) {
       const name = r.name.trim();
       const hit = existing.find((p) => p.name.toLowerCase() === name.toLowerCase());
-      if (hit) { await ctx.db.patch(hit._id, { ...r, name, updated: Date.now() }); out.push("updated " + name); }
+      if (hit) { await ctx.db.patch(hit._id, { ...r, name, ...cartTick(r.status), updated: Date.now() }); out.push("updated " + name); }
       else { await ctx.db.insert("parts", { ...r, name, updated: Date.now() }); out.push("added " + name); }
     }
     return out;

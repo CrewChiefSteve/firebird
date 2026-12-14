@@ -77,6 +77,8 @@ export default defineSchema({
     updated: v.number(),
     public: v.optional(v.boolean()), // listed on the public Adopt-a-part page
     url: v.optional(v.string()), // the exact page to buy it from, for the Buy list
+    // Ticked on the Buy list: it's in the store's cart, order not placed yet. Everyone on the crew sees the same ticks.
+    inCart: v.optional(v.object({ by: v.string(), at: v.number() })),
     sponsor: v.optional(
       v.object({
         name: v.string(),

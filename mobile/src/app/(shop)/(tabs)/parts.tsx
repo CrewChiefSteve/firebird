@@ -8,6 +8,7 @@ import { F, useColors } from "@/lib/theme";
 import { errText, fmtDate, money, todayIso } from "@/lib/format";
 import { SHOP_PHASES } from "@/lib/site";
 import { confirm } from "@/lib/confirm";
+import { CartPrompt } from "@/components/CartPrompt";
 import { Btn, Card, Chips, DateField, Empty, Field, Label, Loading, Msg, Muted, P, Pill, Row, Screen, Section, Sheet, Stat, type Tone } from "@/components/ui";
 
 type Status = Doc<"parts">["status"];
@@ -117,6 +118,7 @@ export default function Parts() {
         <Stat label="Hot list" value={money(cost(hot))} tone={hot.length ? "crit" : undefined} foot={hot.length ? `${hot.length} part${hot.length === 1 ? "" : "s"} needed now` : "nothing marked hot"} />
         <Stat label="Open cost" value={money(cost(open))} foot={`${money(cost(rows.filter((p) => p.status !== "hold")))} total listed`} />
       </Row>
+      <CartPrompt parts={parts} />
       <Pledges />
       <Btn title={`Buy list · ${rows.filter((p) => p.status === "hot" || p.status === "need").length} parts by store`} onPress={() => router.push("/buy" as Href)} />
       <Btn title="Add a part" kind="primary" onPress={() => { setEditing(null); setForm(empty); setFormOpen(true); }} />

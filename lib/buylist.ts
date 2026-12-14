@@ -36,6 +36,29 @@ export function buyLink(p: Buyable): { url: string; how: string } | null {
   return null;
 }
 
+/** Still to buy: these are the statuses the Buy list shows. */
+export function toBuy(status: string) {
+  return status === "hot" || status === "need";
+}
+
+type Carted = { vendor: string; status: string; qty: number; cost: number; inCart?: { by: string; at: number } };
+
+/**
+ * Parts ticked as in a store's cart and not ordered yet, grouped by store. While this isn't empty the
+ * Parts screens keep asking "order placed?", so a finished order can't be left sitting on the list.
+ */
+export function inCartByStore<T extends Carted>(parts: T[]): { vendor: string; parts: T[]; cost: number }[] {
+  const groups = new Map<string, T[]>();
+  for (const p of parts) {
+    if (!p.inCart || !toBuy(p.status)) continue;
+    const k = vendorKey(p.vendor);
+    groups.set(k, [...(groups.get(k) ?? []), p]);
+  }
+  return [...groups.entries()]
+    .map(([vendor, ps]) => ({ vendor, parts: ps, cost: ps.reduce((a, p) => a + p.cost * p.qty, 0) }))
+    .sort((a, b) => b.parts.length - a.parts.length);
+}
+
 /** No store and no link yet (the LS swap, paint supplies): a sponsor shouldn't buy just any one, so we pick it with them first. */
 export function pickTogether(p: Buyable) {
   return vendorKey(p.vendor) === "Not picked yet" && !buyLink(p);
