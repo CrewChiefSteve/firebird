@@ -29,6 +29,7 @@ export default function Clock() {
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 15000); return () => clearInterval(t); }, []);
 
+  const [totals, setTotals] = useState(false);
   const [manual, setManual] = useState(false);
   const [mWho, setMWho] = useState("");
   const [mDate, setMDate] = useState(todayIso());
@@ -71,11 +72,6 @@ export default function Clock() {
 
   return (
     <Screen>
-      <Row wrap gap={10}>
-        <Stat label="Hours on the car" value={fmtH(total)} unit="hrs" foot={`last 7 days: ${fmtH(week)} hrs`} tone="hot" />
-        <Stat label="Unpaid hours" value={fmtH(unpaid)} unit="hrs" foot="Jennifer marks these paid" />
-      </Row>
-
       <Section title="Punch" hint="pick what you’re working on, then tap your name">
         <Chips label="Working on" options={phaseOpts} value={phase} onChange={setPhase} />
         <Field label="Note" hint="(optional)" value={note} onChangeText={setNote} placeholder="e.g. driver floor pan" />
@@ -113,6 +109,13 @@ export default function Clock() {
           </Card>
         ))}
         <Btn title="Add hours by hand" onPress={() => setManual(true)} />
+        <Btn title={totals ? "Hide hour totals" : "Hour totals"} kind="quiet" onPress={() => setTotals((t) => !t)} />
+        {totals && (
+          <Row wrap gap={10}>
+            <Stat label="Hours on the car" value={fmtH(total)} unit="hrs" foot={`last 7 days: ${fmtH(week)} hrs`} tone="hot" />
+            <Stat label="Unpaid hours" value={fmtH(unpaid)} unit="hrs" foot="Jennifer marks these paid" />
+          </Row>
+        )}
       </Section>
 
       {Object.keys(byPhase).length > 0 && (
