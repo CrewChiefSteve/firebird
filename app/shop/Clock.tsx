@@ -57,18 +57,6 @@ export function Clock() {
 
   return (
     <>
-      <section className="stats">
-        <div className="stat hot"><div className="lbl">Hours on the car</div><div className="val"><span className="num">{fmtH(total)}</span><small>hrs</small></div><div className="foot">last 7 days: {fmtH(week)} hrs</div></div>
-        <div className="stat"><div className="lbl">Unpaid hours</div><div className="val"><span className="num">{fmtH(unpaid)}</span><small>hrs</small></div><div className="foot">Jennifer marks these paid</div></div>
-        {perPerson.map((p) => (
-          <div className="stat" key={p.short} style={{ ["--pc" as string]: p.color }}>
-            <div className="lbl">{p.name}</div>
-            <div className="val"><span className="num">{fmtH(p.minutes)}</span><small>hrs</small></div>
-            <div className="foot">{active.some((a) => a.who === p.short) ? "on the clock now" : "off the clock"}</div>
-          </div>
-        ))}
-      </section>
-
       <section className="panel">
         <header><h2>Time Clock</h2><span className="hint">pick what you&rsquo;re working on, then punch</span></header>
         <div className="bd">
@@ -128,6 +116,21 @@ export function Clock() {
               <label className="f">Phase<select value={mPhase} onChange={(e) => setMPhase(e.target.value)}>{SHOP_PHASES.map((p) => <option key={p}>{p}</option>)}</select></label>
               <label className="f" style={{ flex: 2 }}>Note<input value={mNote} onChange={(e) => setMNote(e.target.value)} placeholder="what got done" /></label>
               <button className="btn primary" style={{ alignSelf: "end" }} onClick={submitManual}>Add</button>
+            </div>
+          </details>
+
+          <details>
+            <summary>Hour totals</summary>
+            <div className="stats" style={{ marginTop: 10 }}>
+              <div className="stat hot"><div className="lbl">Hours on the car</div><div className="val"><span className="num">{fmtH(total)}</span><small>hrs</small></div><div className="foot">last 7 days: {fmtH(week)} hrs</div></div>
+              <div className="stat"><div className="lbl">Unpaid hours</div><div className="val"><span className="num">{fmtH(unpaid)}</span><small>hrs</small></div><div className="foot">Jennifer marks these paid</div></div>
+              {perPerson.map((p) => (
+                <div className="stat" key={p.short} style={{ ["--pc" as string]: p.color }}>
+                  <div className="lbl">{p.name}</div>
+                  <div className="val"><span className="num">{fmtH(p.minutes)}</span><small>hrs</small></div>
+                  <div className="foot">{active.some((a) => a.who === p.short) ? "on the clock now" : "off the clock"}</div>
+                </div>
+              ))}
             </div>
           </details>
 
